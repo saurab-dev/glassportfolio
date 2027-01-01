@@ -4,6 +4,9 @@
 @theme {
   --font-sans: 'Space Grotesk', Arial, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;
+  --shadow-liquid: inset 0 1.5px 1px #ffffff, inset 0 -2px 4px #7d91b629, inset 0 0 0 1px #ffffff6b, 0 0 0 1px #4057801c, 0 4px 8px #3c4b701a, 0 11px 24px #3c4b7017;
+  --shadow-liquid-panel: inset 0 2px 2px #ffffff, inset 0 -3px 8px #8a9bc32b, inset 0 0 0 1px #ffffffa3, 0 0 0 1px #4057801a, 0 10px 24px #3d50721a, 0 28px 68px #596d9729;
+  --shadow-liquid-active: inset 0 1.5px 1px #ffffff, inset 0 -2px 5px #8293b85c, 0 0 0 1px #64799f3b, 0 4px 13px #384d7633;
 }
 
 @layer base {
