@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
-type Entry = { title: string; mark?: string; description: string; stack?: string[]; github?: string; demo?: string }
+type Entry = { title: string; mark?: string; description: string; stack?: string[]; github?: string; demo?: string; projectLabel?: string }
 const skills: Entry[] = [
   { title: 'HTML', description: 'I use HTML to give web pages a clear structure.' },
   { title: 'CSS', description: 'I use CSS to style pages and adapt layouts to different screen sizes.' },
@@ -12,17 +12,21 @@ const skills: Entry[] = [
 ]
 const hackathons: Entry[] = [
   { title: 'Controversial Coders', description: 'I took part in the hackathon as a member of Controversial Coders, a team of four.', stack: ['4 team members'] },
+  { title: 'Cyber Utsab', description: 'A hackathon I participated in.' },
+  { title: 'Tech League', description: 'A hackathon I participated in.' },
+  { title: 'GodawariHacks 2.0', description: 'A hackathon I participated in.' },
+  { title: 'SOSHackathon', description: 'A hackathon I participated in on November 27–28.', stack: ['November 27–28'] },
 ]
 const projects: Entry[] = [
   { title: 'Lekha', mark: 'LK', description: 'A concept for making suspicious messages easier to assess and report.', stack: ['React', 'FastAPI', 'Python'], demo: 'https://brisk-pixel-07121904.figma.site' },
   { title: 'MediGuard', mark: 'MG', description: 'A concept for organizing personal health information in one clear interface.', stack: ['TypeScript', 'React', 'Python'] },
   { title: 'HackathonSOS', mark: 'SOS', description: 'A concept for helping hackathon teams coordinate work and get unstuck when time is short.', stack: ['React', 'TypeScript', 'CSS'] },
   { title: 'Sajha Sathi', mark: 'SS', description: 'A concept for mapping goals, milestones, and next steps with AI assistance.', stack: ['React', 'Python', 'AI'], demo: 'https://indigo-rigor-65975805.figma.site' },
-  { title: 'Idea Hub', mark: 'IH', description: 'Project details coming soon.' },
+  { title: 'Idea Hub', mark: 'IH', description: 'Built by my team, Controversial Coders.', projectLabel: 'Team project' },
 ]
 const orbits = [
   { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 337, minor: 116, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
-  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 422, minor: 164, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
+  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 422, minor: 164, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 1.88, 3.07, 4.25, 5.55] },
   { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 502, minor: 198, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55, 4.85] },
 ] as const
 const nav = ['Home', 'About', 'Skills', 'Hackathons', 'Projects', 'Contact']
@@ -275,7 +279,7 @@ function ProjectArt({ item }: { item: Entry }) {
       : n === 3 ? <><path d="M214 154q-48-50 12-77t52 44q-2 31-31 29" stroke="currentColor" fill="none" strokeWidth="2" strokeDasharray="6 5"/><circle cx="214" cy="154" r="5" fill="currentColor"/><circle cx="247" cy="150" r="8" fill="currentColor"/><circle cx="247" cy="150" r="16" fill="none" stroke="currentColor"/></>
       : <><path d="M241 115 241 65m0 50 49-17m-49 17 31 41m-31-41-31 41m31-41-49-17" fill="none" stroke="currentColor" strokeWidth="1.6"/>{[[241, 65], [290, 98], [272, 156], [210, 156], [192, 98]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" fill="currentColor"/>)}<circle cx="241" cy="115" r="12" fill="currentColor"/></>}
     <text x="19" y="29" fontSize="16" fill="currentColor" fontFamily="monospace">FIG. 0{n + 1}</text>
-    <text x="461" y="208" textAnchor="end" fontSize="16" fill="currentColor" fontFamily="monospace">{item.mark} / CONCEPT</text>
+    <text x="461" y="208" textAnchor="end" fontSize="16" fill="currentColor" fontFamily="monospace">{item.mark} / {(item.projectLabel ?? 'Concept').toUpperCase()}</text>
   </svg>
 }
 
@@ -401,7 +405,7 @@ export default function App() {
           <div className="grid gap-5 md:grid-cols-2">
             {projects.map((item, i) => <button key={item.title} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glass} group rounded-[25px] p-3 text-left transition hover:-translate-y-1 hover:border-[#64458c] sm:p-4`}>
               <ProjectArt item={item}/>
-              <div className="px-2 pt-4 pb-2"><div className={`${eyebrow} mb-1 text-[#64458c]`}>0{i + 1} / Concept</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-slate-700">{item.description}</p></div>
+              <div className="px-2 pt-4 pb-2"><div className={`${eyebrow} mb-1 text-[#64458c]`}>0{i + 1} / {item.projectLabel ?? 'Concept'}</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-slate-700">{item.description}</p></div>
             </button>)}
           </div>
         </section>
