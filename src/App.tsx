@@ -12,7 +12,6 @@ const skills: Entry[] = [
   { title: 'Photoshop', description: 'I use Photoshop to edit photos and prepare images for designs.' },
 ]
 const hackathons: Entry[] = [
-  { title: 'Controversial Coders', description: 'I took part in the hackathon as a member of Controversial Coders, a team of four.', stack: ['4 team members'] },
   { title: 'Cyber Utsab', description: 'I worked on MediGuard at Cyber Utsab.', stack: ['MediGuard'], certificate: { src: '/certificates/cyber-utsab.webp', label: 'Certificate of participation' } },
   { title: 'Tech League', description: 'Our project was a website design aimed at helping control carbon emissions.', stack: ['Carbon emissions website design'], certificate: { src: '/certificates/tech-league.webp', label: 'Certificate of participation' } },
   { title: 'GodawariHacks 2.0', description: 'A hackathon I participated in.', certificate: { src: '/certificates/godawari-hacks.webp', label: 'Letter of appreciation' } },
@@ -27,7 +26,7 @@ const projects: Entry[] = [
 ]
 const orbits = [
   { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 337, minor: 116, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
-  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 422, minor: 164, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 1.88, 3.07, 4.25, 5.55] },
+  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 422, minor: 164, tilt: 0.245, depth: 150, speed: -0.069, phases: [1.05, 2.62, 4.19, 5.76] },
   { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 502, minor: 198, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55, 4.85] },
 ] as const
 const nav = ['Home', 'About', 'Skills', 'Hackathons', 'Projects', 'Contact']
