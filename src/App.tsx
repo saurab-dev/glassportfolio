@@ -488,6 +488,9 @@ export default function App() {
           <div className={`${glass} relative isolate overflow-hidden rounded-[30px] p-7 sm:p-12`}>
             <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_100%_0%,#d4a28028,transparent_65%)]"/>
             <SectionHeading label="About me" title="Curiosity is my starting point.">I’m a creative developer interested in technology, AI, and interactive digital experiences. I like taking ideas from a rough sketch to something you can actually use, explore, and learn from.</SectionHeading>
+            <blockquote className="mb-8 max-w-2xl border-l-2 border-[#965221]/65 pl-4 text-xl leading-snug font-medium tracking-tight text-[#84451e] sm:pl-6 sm:text-2xl">
+              <p>I break design rules because following them makes everything look the same.</p>
+            </blockquote>
             <div className="flex flex-wrap gap-3"><a href="#projects" className={pill}>View Projects</a><a href="#contact" className={pill}>Contact Me</a></div>
           </div>
         </section>
