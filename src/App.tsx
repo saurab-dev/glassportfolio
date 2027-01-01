@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
-type Entry = { title: string; mark?: string; description: string; stack?: string[]; github?: string; demo?: string; projectLabel?: string }
+type Certificate = { src: string; label: string }
+type Entry = { title: string; mark?: string; description: string; stack?: string[]; github?: string; demo?: string; projectLabel?: string; certificate?: Certificate }
 const skills: Entry[] = [
   { title: 'HTML', description: 'I use HTML to give web pages a clear structure.' },
   { title: 'CSS', description: 'I use CSS to style pages and adapt layouts to different screen sizes.' },
@@ -12,10 +13,10 @@ const skills: Entry[] = [
 ]
 const hackathons: Entry[] = [
   { title: 'Controversial Coders', description: 'I took part in the hackathon as a member of Controversial Coders, a team of four.', stack: ['4 team members'] },
-  { title: 'Cyber Utsab', description: 'I worked on MediGuard at Cyber Utsab.', stack: ['MediGuard'] },
-  { title: 'Tech League', description: 'Our project was a website design aimed at helping control carbon emissions.', stack: ['Carbon emissions website design'] },
-  { title: 'GodawariHacks 2.0', description: 'A hackathon I participated in.' },
-  { title: 'SOSHackathon', description: 'Our team built Idea Hub at SOSHackathon on November 27–28.', stack: ['November 27–28', 'Idea Hub'] },
+  { title: 'Cyber Utsab', description: 'I worked on MediGuard at Cyber Utsab.', stack: ['MediGuard'], certificate: { src: '/certificates/cyber-utsab.webp', label: 'Certificate of participation' } },
+  { title: 'Tech League', description: 'Our project was a website design aimed at helping control carbon emissions.', stack: ['Carbon emissions website design'], certificate: { src: '/certificates/tech-league.webp', label: 'Certificate of participation' } },
+  { title: 'GodawariHacks 2.0', description: 'A hackathon I participated in.', certificate: { src: '/certificates/godawari-hacks.webp', label: 'Letter of appreciation' } },
+  { title: 'SOSHackathon', description: 'Our team built Idea Hub at SOSHackathon on November 27–28.', stack: ['November 27–28', 'Idea Hub'], certificate: { src: '/certificates/sos-hackathon.webp', label: 'Certificate of participation' } },
 ]
 const projects: Entry[] = [
   { title: 'Lekha', mark: 'LK', description: 'A concept for making suspicious messages easier to assess and report.', stack: ['React', 'FastAPI', 'Python'], demo: 'https://brisk-pixel-07121904.figma.site' },
@@ -285,7 +286,7 @@ function ProjectArt({ item }: { item: Entry }) {
 
 const certificateFormats = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
 
-function CertificateSlot({ title, file, onChange }: { title: string; file: File | null; onChange: (file: File | null) => void }) {
+function CertificateSlot({ title, published, file, onChange }: { title: string; published?: Certificate; file: File | null; onChange: (file: File | null) => void }) {
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const [preview, setPreview] = useState<{ file: File; url: string } | null>(null)
@@ -297,6 +298,13 @@ function CertificateSlot({ title, file, onChange }: { title: string; file: File 
     return () => URL.revokeObjectURL(url)
   }, [file])
   const url = file && preview?.file === file ? preview.url : null
+  if (published) return <section aria-labelledby="certificate-title" className="mt-6 rounded-2xl border border-slate-900/12 bg-white/65 p-4 sm:p-5">
+    <h3 id="certificate-title" className="text-lg font-semibold">{published.label}</h3>
+    {failedPreview === published.src
+      ? <p role="status" className="mt-3 text-sm text-slate-700">The scan preview couldn’t load. Try opening the full-size scan.</p>
+      : <img src={published.src} alt={`${published.label} awarded to Saurab Bhagat for ${title}`} onError={() => setFailedPreview(published.src)} className="mt-3 max-h-80 w-full rounded-xl border border-slate-900/12 bg-white object-contain"/>}
+    <a href={published.src} target="_blank" rel="noopener noreferrer" className={`${pill} mt-4`}>Open full-size scan</a>
+  </section>
   return <section aria-labelledby="certificate-title" className="mt-6 rounded-2xl border border-slate-900/12 bg-white/65 p-4 sm:p-5">
     <h3 id="certificate-title" className="text-lg font-semibold">Certificate</h3>
     <p className="mt-1 text-sm text-slate-700">Choose a PDF, PNG, JPG, or WebP up to 10 MB. Previews stay in this tab and aren’t published.</p>
@@ -349,7 +357,7 @@ function DetailDialog({ detail, close, certificate, onCertificateChange }: { det
       <h2 id="detail-title" className="mt-4 text-3xl font-semibold">{detail.item.title}</h2>
       <p className="mt-3 text-base leading-relaxed text-slate-700">{detail.item.description}</p>
       {detail.item.stack && <div className="mt-5 flex flex-wrap gap-2">{detail.item.stack.map(s => <span className="rounded-full border border-slate-900/12 bg-white/60 px-3 py-1 text-sm" key={s}>{s}</span>)}</div>}
-      {detail.orbit.id === 'hackathons' && <CertificateSlot key={detail.item.title} title={detail.item.title} file={certificate} onChange={onCertificateChange}/>}
+      {detail.orbit.id === 'hackathons' && <CertificateSlot key={detail.item.title} title={detail.item.title} published={detail.item.certificate} file={certificate} onChange={onCertificateChange}/>}
       {detail.orbit.id === 'projects' && <div className="mt-6 flex flex-wrap gap-2">
         {([{ name: 'GitHub', url: detail.item.github }, { name: 'Live demo', url: detail.item.demo }] as const).map(link => link.url ? <a key={link.name} href={link.url} target="_blank" rel="noreferrer" className={pill}>{link.name}</a> : <span key={link.name} className="inline-flex items-center rounded-full border border-slate-900/12 px-3 py-2 text-sm text-slate-700">{link.name} not yet added</span>)}
       </div>}
@@ -436,9 +444,9 @@ export default function App() {
           </div>
         </section>
         <section id="hackathons" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <SectionHeading num="02" label="Hackathons" title="Building against the clock.">Open any entry to see its details or add a certificate preview.</SectionHeading>
+          <SectionHeading num="02" label="Hackathons" title="Building against the clock.">Open an event to see its details and any available certificate.</SectionHeading>
           <ol className="space-y-4 border-l border-[#96522150] pl-5 sm:pl-8">
-            {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#965221] shadow-[0_0_12px_#96522150] sm:-left-[37px]"/><button onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} block w-full rounded-2xl p-4 text-left transition hover:border-[#965221] sm:p-5`}><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-slate-700">{item.stack?.join(' · ')}</span></button></li>)}
+            {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#965221] shadow-[0_0_12px_#96522150] sm:-left-[37px]"/><button onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} block w-full rounded-2xl p-4 text-left transition hover:border-[#965221] sm:p-5`}><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-slate-700">{[...(item.stack ?? []), item.certificate?.label].filter(Boolean).join(' · ')}</span></button></li>)}
           </ol>
         </section>
         <section id="projects" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
