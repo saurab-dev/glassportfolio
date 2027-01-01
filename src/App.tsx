@@ -230,13 +230,9 @@ function position(o: Orbit, t: number) {
   const p = 940 / (940 - z)
   return { x: 480 + (x * Math.cos(o.tilt) - y * Math.sin(o.tilt)) * p, y: 174 + .72 * (320 + (x * Math.sin(o.tilt) + y * Math.cos(o.tilt)) * p), p, depth }
 }
-function softenEdge(offset: number, room: number) {
-  const knee = Math.min(20, room)
-  const straight = room - knee
-  const distance = Math.abs(offset)
-  if (distance <= straight || !knee) return Math.sign(offset) * Math.min(distance, room)
-  return Math.sign(offset) * (room - knee * Math.exp(-(distance - straight) / knee))
-}
+const orbitReach = Math.max(...orbits.flatMap(o =>
+  Array.from({ length: 361 }, (_, i) => Math.abs(position(o, i * TAU / 360).x - 480) / 960),
+)) + .002
 function arc(o: Orbit, start: number, end: number) {
   return Array.from({ length: 101 }, (_, i) => {
     const { x, y } = position(o, start + (end - start) * i / 100)
@@ -420,7 +416,6 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
   const nodes = useRef<(HTMLButtonElement | null)[][]>([[], [], []])
   const foreground = useRef<(HTMLSpanElement | null)[][]>([[], [], []])
   const elapsed = useRef(0)
-  const separation = useRef(new WeakMap<HTMLButtonElement, number>())
   const hover = useRef(false)
   const touchPress = useRef<number | null>(null)
   const [portraitFailed, setPortraitFailed] = useState(false)
@@ -431,18 +426,24 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     let last = 0
     let width = 0
     let height = 0
-    let edge = 0
+    let orbitWidth = 1
     let visible = true
-    const sizes = new Map<HTMLButtonElement, { width: number; height: number }>()
     const measure = () => {
       const area = scene.current
       if (!area) return
-      width = area.clientWidth
-      height = area.clientHeight
-      edge = Math.max(0, ((area.closest('section')?.clientWidth ?? width) - width) / 2 - 22)
-      nodes.current.flat().forEach(node => {
-        if (node) sizes.set(node, { width: node.offsetWidth, height: node.offsetHeight })
-      })
+      const bounds = area.getBoundingClientRect()
+      width = bounds.width
+      height = bounds.height
+      if (!width) return
+      const narrow = !desktop.matches
+      const widest = Math.max(0, ...nodes.current.flat().map(node => node?.offsetWidth ?? 0))
+      const halfBadge = widest * (narrow ? 1.09 : 1.17) / 2
+      const viewport = area.closest('section')?.clientWidth ?? width
+      const inset = narrow ? 8 : 22
+      // Fit the whole path once; every badge and track uses the same projection.
+      const fit = Math.max(0, viewport / 2 - inset - halfBadge) / (width * orbitReach)
+      orbitWidth = Math.min(narrow ? compactOrbitWidth : 1, fit)
+      area.style.setProperty('--orbit-width', String(orbitWidth))
     }
     const resize = new ResizeObserver(() => {
       measure()
@@ -467,54 +468,19 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         elapsed.current += dt
       }
       last = time
-      const badges: { node: HTMLButtonElement; overlay: HTMLSpanElement | null; depth: number; x: number; y: number; naturalY: number; scale: number; halfWidth: number; halfHeight: number }[] = []
-      // Reserve a full-width band above the badges for the portrait's head.
-      const safeTop = height * (narrow ? .29 : .33)
-      const limitY = (y: number, halfHeight: number) => Math.min(height - halfHeight - 4, Math.max(safeTop + halfHeight + 5, y))
       orbits.forEach((o, i) => o.items.forEach((_, j) => {
         const node = nodes.current[i][j]
         if (!node || !width || !height) return
         const p = position(o, o.phases[j] + elapsed.current * o.speed)
         const scale = narrow ? 1 + .045 * (p.depth + 1) : Math.max(.82, Math.min(1.17, p.p))
-        const size = sizes.get(node)
-        const halfWidth = (size?.width ?? 112) * scale / 2
-        const halfHeight = (size?.height ?? 56) * scale / 2
-        const inset = narrow ? 8 : -edge
-        const projectedX = (p.x / 960 - .5) * width * (narrow ? compactOrbitWidth : 1)
-        const x = width / 2 + softenEdge(projectedX, Math.max(0, width / 2 - inset - halfWidth))
-        const y = limitY(p.y * height / 660, halfHeight)
-        badges.push({ node, overlay: foreground.current[i][j], depth: p.depth, x, y, naturalY: y, scale, halfWidth, halfHeight })
-      }))
-      // Ease labels apart before they cross; never swap their offsets in a single frame.
-      const clearance = narrow ? 88 : 44
-      const boundedY = (y: number, badge: (typeof badges)[number]) =>
-        limitY(Math.min(badge.naturalY + clearance, Math.max(badge.naturalY - clearance, y)), badge.halfHeight)
-      for (let pass = 0; pass < (narrow ? 8 : 4); pass++) {
-        badges.forEach((a, i) => {
-          for (let j = i + 1; j < badges.length; j++) {
-            const b = badges[j]
-            const proximity = Math.min(1, (a.halfWidth + b.halfWidth + 22 - Math.abs(a.x - b.x)) / 18)
-            if (proximity <= 0) continue
-            const overlap = a.halfHeight + b.halfHeight + 8 - Math.abs(a.y - b.y)
-            if (overlap <= 0) continue
-            const push = overlap / 2 * proximity * Math.tanh((b.naturalY - a.naturalY + 5) / 7)
-            a.y = boundedY(a.y - push, a)
-            b.y = boundedY(b.y + push, b)
-          }
-        })
-      }
-      const easing = 1 - Math.exp(-dt * 11)
-      badges.forEach(({ node, overlay, depth, x, y, naturalY, scale, halfHeight }) => {
-        const target = y - naturalY
-        const previous = separation.current.get(node) ?? target
-        const offset = dt ? previous + (target - previous) * easing : previous
-        const safeY = limitY(naturalY + offset, halfHeight)
-        separation.current.set(node, safeY - naturalY)
-        const transform = `translate3d(${x.toFixed(2)}px,${safeY.toFixed(2)}px,0) scale(${scale.toFixed(4)})`
+        const x = (.5 + (p.x / 960 - .5) * orbitWidth) * width
+        const y = p.y * height / 660
+        const transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`
         node.style.transform = transform
         // Ease in a foreground copy at the sides of the ring so the portrait never pops over a badge.
-        const blend = Math.max(0, Math.min(1, (depth + .14) / .28))
+        const blend = Math.max(0, Math.min(1, (p.depth + .14) / .28))
         node.style.setProperty('--badge-layer', blend === 1 ? '30' : '10')
+        const overlay = foreground.current[i][j]
         if (overlay) {
           const crossing = blend > 0 && blend < 1
           overlay.hidden = !crossing
@@ -523,7 +489,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
             overlay.style.opacity = (blend * blend * (3 - 2 * blend)).toFixed(4)
           }
         }
-      })
+      }))
       if (!paused) queue()
     }
     tick(performance.now())
@@ -532,7 +498,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
   function releaseTouch(event: ReactPointerEvent<HTMLButtonElement>) {
     if (touchPress.current === event.pointerId) touchPress.current = null
   }
-  return <div ref={scene} className="pointer-events-none relative h-[clamp(590px,78svh,690px)] w-full [--orbit-width:var(--compact-orbit-width)] lg:absolute lg:left-1/2 lg:top-1/2 lg:aspect-[960/660] lg:h-auto lg:w-[min(73.7vw,1090px)] lg:-translate-1/2 lg:[--orbit-width:1]" style={{ '--compact-orbit-width': compactOrbitWidth } as CSSProperties}>
+  return <div ref={scene} className="pointer-events-none relative h-[clamp(590px,78svh,690px)] w-full lg:absolute lg:left-1/2 lg:top-1/2 lg:aspect-[960/660] lg:h-auto lg:w-[min(73.7vw,1090px)] lg:-translate-1/2">
     <div className="absolute inset-[4%_3%_2%] bg-[radial-gradient(ellipse_at_43%_43%,#bbdce44f,transparent_50%),radial-gradient(ellipse_at_57%_58%,#cab9e458,transparent_53%),radial-gradient(ellipse_at_50%_69%,#f3d4ab4f,transparent_50%)] dark:bg-[radial-gradient(ellipse_at_43%_43%,#568dc543,transparent_50%),radial-gradient(ellipse_at_57%_58%,#8867c850,transparent_53%),radial-gradient(ellipse_at_50%_69%,#cc94713a,transparent_50%)]"/>
     <Tracks front={false} active={active}/>
     <SwarmIntro paused={paused}/>
