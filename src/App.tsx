@@ -278,7 +278,6 @@ function ProjectArt({ item }: { item: Entry }) {
       : n === 2 ? <><path d="m241 59 55 31v53l-55 30-55-30V90Z m-55 31 55 31 55-31m-55 31v52" stroke="currentColor" fill="none" strokeWidth="2"/><circle cx="241" cy="121" r="6" fill="currentColor"/></>
       : n === 3 ? <><path d="M214 154q-48-50 12-77t52 44q-2 31-31 29" stroke="currentColor" fill="none" strokeWidth="2" strokeDasharray="6 5"/><circle cx="214" cy="154" r="5" fill="currentColor"/><circle cx="247" cy="150" r="8" fill="currentColor"/><circle cx="247" cy="150" r="16" fill="none" stroke="currentColor"/></>
       : <><path d="M241 115 241 65m0 50 49-17m-49 17 31 41m-31-41-31 41m31-41-49-17" fill="none" stroke="currentColor" strokeWidth="1.6"/>{[[241, 65], [290, 98], [272, 156], [210, 156], [192, 98]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" fill="currentColor"/>)}<circle cx="241" cy="115" r="12" fill="currentColor"/></>}
-    <text x="19" y="29" fontSize="16" fill="currentColor" fontFamily="monospace">FIG. 0{n + 1}</text>
     <text x="461" y="208" textAnchor="end" fontSize="16" fill="currentColor" fontFamily="monospace">{item.mark} / {(item.projectLabel ?? 'Concept').toUpperCase()}</text>
   </svg>
 }
@@ -397,9 +396,9 @@ function DetailDialog({ detail, close, certificate, onCertificateChange }: { det
   </dialog>
 }
 
-function SectionHeading({ num, label, title, children }: { num: string; label: string; title: string; children?: React.ReactNode }) {
+function SectionHeading({ label, title, children }: { label: string; title: string; children?: React.ReactNode }) {
   return <div className="mb-8 max-w-2xl sm:mb-10">
-    <p className={`${eyebrow} mb-3 text-[#84451e]`}>{num} <span className="mx-2 text-slate-600">/</span> {label}</p>
+    <p className={`${eyebrow} mb-3 text-[#84451e]`}>{label}</p>
     <h2 className="text-4xl leading-[1.04] font-semibold tracking-[-0.065em] sm:text-6xl">{title}</h2>
     {children && <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-700">{children}</p>}
   </div>
@@ -470,40 +469,40 @@ export default function App() {
         <section id="about" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
           <div className={`${glass} relative isolate overflow-hidden rounded-[30px] p-7 sm:p-12`}>
             <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_100%_0%,#d4a28028,transparent_65%)]"/>
-            <SectionHeading num="00" label="About me" title="Curiosity is my starting point.">I’m a creative developer interested in technology, AI, and interactive digital experiences. I like taking ideas from a rough sketch to something you can actually use, explore, and learn from.</SectionHeading>
+            <SectionHeading label="About me" title="Curiosity is my starting point.">I’m a creative developer interested in technology, AI, and interactive digital experiences. I like taking ideas from a rough sketch to something you can actually use, explore, and learn from.</SectionHeading>
             <div className="flex flex-wrap gap-3"><a href="#projects" className={pill}>View Projects</a><a href="#contact" className={pill}>Contact Me</a></div>
           </div>
         </section>
         <section id="skills" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <SectionHeading num="01" label="Skills" title="My web and design toolkit.">Select a skill or tool to see how I use it.</SectionHeading>
+          <SectionHeading label="Skills" title="My web and design toolkit.">Select a skill or tool to see how I use it.</SectionHeading>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {skills.map(item => <button key={item.title} className={`${glass} flex min-h-[66px] items-center rounded-2xl p-3 text-left text-sm font-medium transition hover:border-[#216779] hover:text-[#216779] sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}>{item.title}</button>)}
           </div>
         </section>
         <section id="hackathons" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <SectionHeading num="02" label="Hackathons" title="Building against the clock.">Open an event to see its details and any available certificate.</SectionHeading>
+          <SectionHeading label="Hackathons" title="Building against the clock.">Open an event to see its details and any available certificate.</SectionHeading>
           <ol className="space-y-4 border-l border-[#96522150] pl-5 sm:pl-8">
             {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#965221] shadow-[0_0_12px_#96522150] sm:-left-[37px]"/><button onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} block w-full rounded-2xl p-4 text-left transition hover:border-[#965221] sm:p-5`}><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-slate-700">{[...(item.stack ?? []), item.certificate?.label].filter(Boolean).join(' · ')}</span></button></li>)}
           </ol>
         </section>
         <section id="projects" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <SectionHeading num="03" label="Projects" title="Selected builds.">Select a project to see its preview, details, and any available links.</SectionHeading>
+          <SectionHeading label="Projects" title="Selected builds.">Select a project to see its preview, details, and any available links.</SectionHeading>
           <div className="grid gap-5 md:grid-cols-2">
-            {projects.map((item, i) => <button key={item.title} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glass} group rounded-[25px] p-3 text-left transition hover:-translate-y-1 hover:border-[#64458c] sm:p-4`}>
+            {projects.map(item => <button key={item.title} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glass} group rounded-[25px] p-3 text-left transition hover:-translate-y-1 hover:border-[#64458c] sm:p-4`}>
               <ProjectArt item={item}/>
-              <div className="px-2 pt-4 pb-2"><div className={`${eyebrow} mb-1 text-[#64458c]`}>0{i + 1} / {item.projectLabel ?? 'Concept'}</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-slate-700">{item.description}</p></div>
+              <div className="px-2 pt-4 pb-2"><div className={`${eyebrow} mb-1 text-[#64458c]`}>{item.projectLabel ?? 'Concept'}</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-slate-700">{item.description}</p></div>
             </button>)}
           </div>
         </section>
         <section id="contact" className="scroll-mt-24 py-18 sm:py-24">
           <div className={`${glass} rounded-[30px] p-7 sm:p-12`}>
-            <SectionHeading num="04" label="Contact" title="Saurab Bhagat">I’m interested in creative projects, collaborative builds, and conversations about what comes next.</SectionHeading>
+            <SectionHeading label="Contact" title="Saurab Bhagat">I’m interested in creative projects, collaborative builds, and conversations about what comes next.</SectionHeading>
             <div className="flex flex-wrap gap-3">
               {socialLinks.map(({ name, href }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className={pill}>{name}</a>)}
             </div>
           </div>
         </section>
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/12 py-6 text-sm text-slate-700"><span>© {new Date().getFullYear()} Orbital Portfolio</span><a href="#home" className={pill}>Back to orbit</a></footer>
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/12 py-6 text-sm text-slate-700"><span>© Saurab Bhagat</span><a href="#home" className={pill}>Back to orbit</a></footer>
       </div>
     </main>
     <DetailDialog detail={detail} close={() => { setDetail(null); setActive(null) }} certificate={detail ? certificates[detail.item.title] ?? null : null} onCertificateChange={file => {
