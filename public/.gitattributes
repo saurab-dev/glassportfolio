@@ -1,5 +1,6 @@
-# AgentPlat packages this default favicon directly from source without LFS hydration.
+# Ship the browser icon and shared preview directly from source.
 favicon.png -filter -diff -merge -text
+saurab-share.jpg -filter -diff -merge -text
 
 # Serve these small portfolio assets from plain Git checkouts (including Vercel).
 portrait.webp -filter -diff -merge -text

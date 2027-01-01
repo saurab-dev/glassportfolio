@@ -64,6 +64,7 @@ type FigmaSiteConfiguration = {
   }
   openGraph?: {
     image?: string
+    imageAlt?: string
   }
   analytics?: {
     googleAnalyticsId?: string
@@ -96,7 +97,13 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   // Imported HTML keeps its own favicon. New Makes use PNG because Google Search does not
   // support SVG favicons, even though browsers do.
   const favicon = config.icons?.icon ?? '/favicon.png'
-  const socialImage = config.openGraph?.image ?? ''
+  const configuredImage = config.openGraph?.image ?? ''
+  const socialImageAlt = config.openGraph?.imageAlt
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+  const publicSiteUrl = vercelHost ? `https://${vercelHost}` : process.env.FIGMA_PUBLIC_URL
+  const socialImage = configuredImage.startsWith('/') && publicSiteUrl && /^https?:\/\//i.test(publicSiteUrl)
+    ? new URL(configuredImage.slice(1), `${publicSiteUrl.replace(/\/+$/, '')}/`).href
+    : configuredImage
   const language = sanitizeHtmlValue(config.language) || 'en'
   const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId)
   const headStart = config.customScripts?.headStart ?? ''
@@ -157,6 +164,12 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
             { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
             { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' },
           )
+          if (socialImageAlt) {
+            tags.push(
+              { tag: 'meta', attrs: { property: 'og:image:alt', content: socialImageAlt }, injectTo: 'head' },
+              { tag: 'meta', attrs: { name: 'twitter:image:alt', content: socialImageAlt }, injectTo: 'head' },
+            )
+          }
         }
 
         if (googleAnalyticsId) {
