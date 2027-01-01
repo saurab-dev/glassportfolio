@@ -167,7 +167,7 @@ function ThemeSwitch({ dark, busy, onToggle }: { dark: boolean; busy: boolean; o
 function ThemeInk({ sweep, onPhaseEnd }: { sweep: ThemeSweep; onPhaseEnd: () => void }) {
   const dark = sweep.target === 'dark'
   return <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100] overflow-clip">
-    <svg viewBox="0 0 720 1200" preserveAspectRatio="none" focusable="false" onAnimationEnd={onPhaseEnd} className={`absolute inset-x-0 -top-[80%] h-[260%] w-full ${sweep.phase === 'cover' ? 'animate-[ink-cover_480ms_cubic-bezier(.43,.03,.55,1)_both]' : 'animate-[ink-reveal_520ms_cubic-bezier(.38,.04,.62,1)_both]'}`}>
+    <svg viewBox="0 0 720 1200" preserveAspectRatio="none" focusable="false" onAnimationEnd={onPhaseEnd} className={`absolute inset-x-0 -top-[180%] h-[460%] w-full overflow-visible ${sweep.phase === 'cover' ? 'animate-[ink-cover_480ms_cubic-bezier(.43,.03,.55,1)_both]' : 'animate-[ink-reveal_520ms_cubic-bezier(.38,.04,.62,1)_both]'}`}>
       <defs>
         <linearGradient id="theme-ink-fill">
           <stop stopColor={dark ? '#222b3d' : '#cbd8eb'}/>
@@ -176,7 +176,7 @@ function ThemeInk({ sweep, onPhaseEnd }: { sweep: ThemeSweep; onPhaseEnd: () => 
           <stop offset="1" stopColor={dark ? '#263148' : '#dae5f3'}/>
         </linearGradient>
       </defs>
-      <g transform="translate(720 0) rotate(90)">
+      <g transform="matrix(0 1 -1 -.45 720 162)">
         <path fill="url(#theme-ink-fill)" d="M294-2
         C281 35 267 59 231 73 C175 95 119 51 60 102 C111 79 154 124 231 110
         C270 103 269 130 232 150 C194 171 201 189 158 192 C205 210 203 170 255 180
@@ -193,7 +193,7 @@ function ThemeInk({ sweep, onPhaseEnd }: { sweep: ThemeSweep; onPhaseEnd: () => 
         C924 411 911 361 960 331 C1010 301 1076 329 1129 277 C1065 310 1021 261 974 287
         C931 310 894 267 946 229 C984 200 1031 223 1067 182 C1024 206 997 177 958 201
         C921 225 910 181 955 153 C1022 111 1084 165 1150 101 C1101 126 1054 83 990 103
-        C950 116 926 97 949 60 C966 35 1001 23 1011-2 Z"/>
+        C950 116 926 97 949 60 C986 40 1040 57 1094 31 C1148 9 1210 17 1264-2 Z"/>
         <g fill="none" stroke={dark ? '#a9c4ee' : '#fff'} strokeWidth="2" strokeLinecap="round" opacity={dark ? '.26' : '.8'}>
           <path d="M120 88C164 85 192 111 238 93M84 262C126 253 178 284 224 267M151 634C194 637 227 662 266 643"/>
           <path d="M952 602C987 575 1027 582 1059 562M988 474C1030 463 1067 493 1117 483M982 114C1039 94 1074 117 1101 116"/>

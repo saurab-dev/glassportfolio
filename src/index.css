@@ -4,13 +4,13 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @keyframes ink-cover {
-  from { transform: translate3d(0, -72%, 0); }
+  from { transform: translate3d(0, -82%, 0); }
   90%, to { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes ink-reveal {
   from, 10% { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, 72%, 0); }
+  to { transform: translate3d(0, 78%, 0); }
 }
 
 @theme static {
