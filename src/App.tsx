@@ -286,6 +286,43 @@ function ProjectArt({ item }: { item: Entry }) {
 
 const certificateFormats = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
 
+function CertificateViewer({ src, title, label, pdf = false, className = '' }: { src: string; title: string; label: string; pdf?: boolean; className?: string }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [failed, setFailed] = useState(false)
+  function show() {
+    if (!dialog.current || dialog.current.open) return
+    setFailed(false)
+    setOpen(true)
+    dialog.current.showModal()
+    closeButton.current?.focus()
+  }
+  return <>
+    <button ref={trigger} type="button" className={`${pill} ${className}`} onClick={show}>{label}</button>
+    <dialog ref={dialog} aria-labelledby="certificate-viewer-title"
+      onCancel={event => { event.preventDefault(); event.stopPropagation(); dialog.current?.close() }}
+      onClose={event => { event.stopPropagation(); setOpen(false); trigger.current?.focus({ preventScroll: true }) }}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}
+      className="fixed inset-0 m-auto max-h-[92dvh] w-[min(96vw,1080px)] overflow-auto overscroll-contain rounded-2xl border border-slate-900/15 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/60">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-900/12 bg-white/95 px-4 py-2.5 backdrop-blur-lg sm:px-6">
+        <h3 id="certificate-viewer-title" className="text-base font-semibold">{title}</h3>
+        <button ref={closeButton} type="button" className={`${pill} shrink-0`} aria-label="Close full-size certificate" onClick={() => dialog.current?.close()}>Close</button>
+      </header>
+      {open && <div className="bg-slate-100 p-2.5 sm:p-5">
+        {pdf
+          ? <object data={src} type="application/pdf" aria-label={title} className="block h-[min(72dvh,850px)] w-full rounded-lg bg-white">
+              <p className="p-4 text-sm text-slate-700">This browser can’t show the PDF here. <a href={src} target="_blank" rel="noopener noreferrer" className="underline">Open the PDF in a new tab</a>.</p>
+            </object>
+          : failed
+            ? <p role="status" className="p-4 text-sm text-slate-700">The full-size scan couldn’t load.</p>
+            : <img src={src} alt={title} onError={() => setFailed(true)} className="mx-auto block h-auto w-full rounded-lg bg-white"/>}
+      </div>}
+    </dialog>
+  </>
+}
+
 function CertificateSlot({ title, published, file, onChange }: { title: string; published?: Certificate; file: File | null; onChange: (file: File | null) => void }) {
   const input = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
@@ -303,7 +340,7 @@ function CertificateSlot({ title, published, file, onChange }: { title: string; 
     {failedPreview === published.src
       ? <p role="status" className="mt-3 text-sm text-slate-700">The scan preview couldn’t load. Try opening the full-size scan.</p>
       : <img src={published.src} alt={`${published.label} awarded to Saurab Bhagat for ${title}`} onError={() => setFailedPreview(published.src)} className="mt-3 max-h-80 w-full rounded-xl border border-slate-900/12 bg-white object-contain"/>}
-    <a href={published.src} target="_blank" rel="noopener noreferrer" className={`${pill} mt-4`}>Open full-size scan</a>
+    <CertificateViewer src={published.src} title={`${title} — ${published.label}`} label="Open full-size scan" className="mt-4"/>
   </section>
   return <section aria-labelledby="certificate-title" className="mt-6 rounded-2xl border border-slate-900/12 bg-white/65 p-4 sm:p-5">
     <h3 id="certificate-title" className="text-lg font-semibold">Certificate</h3>
@@ -324,7 +361,7 @@ function CertificateSlot({ title, published, file, onChange }: { title: string; 
     {error && <p role="alert" className="mt-3 text-sm font-medium text-red-800">{error}</p>}
     <div className="mt-4 flex flex-wrap gap-2">
       <button type="button" className={pill} onClick={() => input.current?.click()}>{file ? 'Replace certificate' : 'Add certificate'}</button>
-      {url && <a href={url} target="_blank" rel="noopener noreferrer" className={pill}>Open certificate</a>}
+      {url && <CertificateViewer key={url} src={url} title={`${title} — Certificate`} label="Open certificate" pdf={file?.type === 'application/pdf'}/>}
       {file && <button type="button" className={pill} onClick={() => { setError(''); onChange(null) }}>Remove</button>}
     </div>
   </section>
