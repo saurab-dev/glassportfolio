@@ -25,9 +25,9 @@ const projects: Entry[] = [
   { title: 'Life Map AI', mark: 'LM', description: 'A concept for mapping goals, milestones, and next steps with AI assistance.', stack: ['React', 'Python', 'AI'] },
 ]
 const orbits = [
-  { id: 'skills', name: 'Skills', label: 'Technical toolkit', color: '#216779', items: skills, radius: 291, minor: 99, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 3.61, 4.17, 5.13, 5.77, 0.12, 0.74, 1.39, 1.98, 2.53] },
-  { id: 'hackathons', name: 'Hackathons', label: 'Teams & milestones', color: '#965221', items: hackathons, radius: 365, minor: 147, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
-  { id: 'projects', name: 'Projects', label: 'Selected builds', color: '#64458c', items: projects, radius: 431, minor: 178, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55] },
+  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 291, minor: 99, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 3.61, 4.17, 5.13, 5.77, 0.12, 0.74, 1.39, 1.98, 2.53] },
+  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 365, minor: 147, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
+  { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 431, minor: 178, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55] },
 ] as const
 const nav = ['Home', 'About', 'Skills', 'Hackathons', 'Projects', 'Contact']
 const socialLinks = [
@@ -260,15 +260,6 @@ export default function App() {
             <a href="/cv-draft.txt" download className={`${pill} pointer-events-auto`} aria-label="Download draft CV">CV</a>
           </div>
         </div>
-        <aside aria-label="Orbit index" className="relative z-[35] mx-6 mt-8 sm:mx-10 lg:absolute lg:top-1/2 lg:right-[4.15vw] lg:mx-0 lg:mt-0 lg:w-[min(15.5vw,222px)] lg:-translate-y-[45%]">
-          <div className={`${eyebrow} mb-3 flex items-center gap-2 text-slate-700`}><span className="h-px w-5 bg-[#ad815c]"/> Orbit index</div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
-            {orbits.map((o, i) => <a key={o.id} href={`#${o.id}`} onPointerEnter={() => setActive(o.id)} onPointerLeave={() => setActive(null)} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} className={`${glass} group flex min-h-[63px] items-center gap-2.5 rounded-[15px] px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-[var(--accent)]`} style={{ '--accent': o.color } as CSSProperties}>
-              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{o.name}</span><span className="block text-sm leading-snug text-slate-700">{o.label}</span></span>
-              <span className="font-mono text-xs text-[var(--accent)]">0{i + 1}</span>
-            </a>)}
-          </div>
-        </aside>
         <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-between gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0">
           <span className="hidden items-center gap-2.5 font-mono text-xs tracking-[.13em] text-slate-700 lg:flex">ORBITAL SYSTEM <span className="text-[#84451e]">/ 01</span></span>
           <a href="#about" className={`${eyebrow} inline-flex min-h-11 items-center text-slate-700 hover:text-[#84451e] lg:absolute lg:left-1/2 lg:-translate-x-1/2`}>Scroll to explore</a>
