@@ -34,7 +34,23 @@ const socialLinks = [
   { name: 'Instagram', href: 'https://www.instagram.com/saur.abbhagat/' },
   { name: 'Facebook', href: 'https://www.facebook.com/share/1c5qThWGnU/?mibextid=wwXIfr' },
   { name: 'GitHub', href: 'https://github.com/saurab-dev' },
-]
+] as const
+
+function SocialLogo({ name }: { name: (typeof socialLinks)[number]['name'] }) {
+  const size = 'size-[18px] shrink-0'
+  if (name === 'Instagram') return <svg aria-hidden="true" viewBox="0 0 24 24" className={`${size} text-[#a62c69]`} fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="3" width="18" height="18" rx="5"/>
+    <circle cx="12" cy="12" r="4"/>
+    <circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none"/>
+  </svg>
+  if (name === 'Facebook') return <svg aria-hidden="true" viewBox="0 0 16 16" className={`${size} text-[#0866d8]`} fill="currentColor">
+    <path d="M16 8.049C16 3.603 12.418 0 8 0S0 3.603 0 8.049C0 12.067 2.926 15.397 6.75 16v-5.625H4.719V8.049H6.75V6.276c0-2.017 1.194-3.131 3.022-3.131.875 0 1.791.157 1.791.157v1.981h-1.009c-.994 0-1.304.621-1.304 1.258v1.508h2.219l-.355 2.326H9.25V16C13.074 15.397 16 12.067 16 8.049Z"/>
+  </svg>
+  return <svg aria-hidden="true" viewBox="0 0 16 16" className={`${size} text-slate-900`} fill="currentColor">
+    <path d="M8 0C3.58 0 0 3.582 0 8c0 3.54 2.292 6.533 5.47 7.59.4.074.546-.174.546-.385 0-.19-.007-.693-.01-1.36-2.225.483-2.695-1.073-2.695-1.073-.364-.924-.89-1.17-.89-1.17-.728-.498.055-.488.055-.488.805.056 1.228.826 1.228.826.714 1.223 1.873.87 2.33.665.072-.517.28-.87.508-1.07-1.776-.202-3.644-.888-3.644-3.953 0-.873.313-1.587.824-2.147-.083-.203-.357-1.016.079-2.117 0 0 .672-.215 2.2.82A7.65 7.65 0 0 1 8 3.87c.68.003 1.365.092 2.004.27 1.527-1.035 2.198-.82 2.198-.82.437 1.101.163 1.914.08 2.117.513.56.823 1.274.823 2.147 0 3.073-1.87 3.749-3.652 3.947.287.248.543.735.543 1.482 0 1.07-.01 1.932-.01 2.195 0 .213.144.462.55.384A8.012 8.012 0 0 0 16 8c0-4.418-3.582-8-8-8Z"/>
+  </svg>
+}
+
 const glass = 'border border-slate-900/12 bg-[linear-gradient(155deg,#fffffff2,transparent_58%),linear-gradient(0deg,#f2f3f8df,#ffffffe0)] shadow-[inset_0_1px_2px_#fff,0_8px_24px_#35436714] backdrop-blur-xl'
 const pill = `${glass} inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition hover:-translate-y-0.5 hover:border-[#965221]/55 hover:text-[#84451e]`
 const eyebrow = 'font-mono text-sm uppercase tracking-[0.16em]'
@@ -498,7 +514,7 @@ export default function App() {
           <div className={`${glass} rounded-[30px] p-7 sm:p-12`}>
             <SectionHeading label="Contact" title="Saurab Bhagat">I’m interested in creative projects, collaborative builds, and conversations about what comes next.</SectionHeading>
             <div className="flex flex-wrap gap-3">
-              {socialLinks.map(({ name, href }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className={pill}>{name}</a>)}
+              {socialLinks.map(({ name, href }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className={pill}><SocialLogo name={name}/>{name}</a>)}
             </div>
           </div>
         </section>
