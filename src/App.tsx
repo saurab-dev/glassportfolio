@@ -68,89 +68,39 @@ function gloss(event: ReactPointerEvent<HTMLElement>) {
   element.style.setProperty('--glint-y', `${(event.clientY - bounds.top) / bounds.height * 100}%`)
 }
 
-function createHarmonicPad() {
-  const context = new AudioContext()
-  const master = context.createGain()
-  const filter = context.createBiquadFilter()
-  master.gain.value = 0
-  filter.type = 'lowpass'
-  filter.frequency.value = 720
-  filter.Q.value = .45
-  filter.connect(master).connect(context.destination)
-
-  // An open D add9 voicing, with slowly varying overtones and no sharp attacks.
-  const partials = [
-    { ratio: 1.5, gain: .058, pan: -.12, drift: .064 },
-    { ratio: 2, gain: .081, pan: .1, drift: .082 },
-    { ratio: 2.5, gain: .034, pan: -.46, drift: .104 },
-    { ratio: 3, gain: .029, pan: .44, drift: .071 },
-    { ratio: 4, gain: .014, pan: -.63, drift: .124 },
-    { ratio: 4.5, gain: .010, pan: .61, drift: .092 },
-  ]
-  partials.forEach(({ ratio, gain, pan, drift }, i) => {
-    const tone = context.createOscillator()
-    const voice = context.createGain()
-    const stereo = context.createStereoPanner()
-    const pulse = context.createOscillator()
-    const depth = context.createGain()
-    tone.frequency.value = 73.416 * ratio
-    tone.detune.value = i % 2 ? 2 : -2
-    voice.gain.value = gain
-    stereo.pan.value = pan
-    pulse.frequency.value = drift
-    depth.gain.value = gain * .25
-    tone.connect(voice).connect(stereo).connect(filter)
-    pulse.connect(depth).connect(voice.gain)
-    tone.start()
-    pulse.start()
-  })
-  return { context, master }
-}
-
-function AmbientSound() {
-  const pad = useRef<ReturnType<typeof createHarmonicPad> | null>(null)
-  const suspendTimer = useRef<number | undefined>(undefined)
+function BackgroundMusic() {
+  const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  useEffect(() => () => {
-    window.clearTimeout(suspendTimer.current)
-    if (pad.current && pad.current.context.state !== 'closed') void pad.current.context.close().catch(() => {})
-    pad.current = null
+  useEffect(() => {
+    const track = audio.current
+    return () => track?.pause()
   }, [])
 
   async function toggle() {
-    window.clearTimeout(suspendTimer.current)
+    const track = audio.current
+    if (!track || busy) return
     setFailed(false)
-    if (playing && pad.current) {
-      const { context, master } = pad.current
-      master.gain.cancelScheduledValues(context.currentTime)
-      master.gain.setTargetAtTime(0, context.currentTime, .10)
-      setPlaying(false)
-      suspendTimer.current = window.setTimeout(() => { void context.suspend().catch(() => {}) }, 650)
+    if (!track.paused) {
+      track.pause()
       return
     }
     setBusy(true)
     try {
-      const engine = pad.current ?? (pad.current = createHarmonicPad())
-      const { context, master } = engine
-      await context.resume()
-      if (pad.current !== engine) return
-      if (context.state !== 'running') throw new Error('Audio is not available')
-      master.gain.cancelScheduledValues(context.currentTime)
-      master.gain.setTargetAtTime(.30, context.currentTime, .36)
-      setPlaying(true)
+      if (track.error) track.load()
+      await track.play()
     } catch {
-      setPlaying(false)
-      setFailed(true)
+      if (audio.current === track) setFailed(true)
     } finally {
-      setBusy(false)
+      if (audio.current === track) setBusy(false)
     }
   }
 
   return <div className="relative">
-    <button type="button" aria-label="Ambient sound" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} disabled={busy} className={`${pill} gap-2 px-3.5 text-muted aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa] dark:aria-pressed:[--glass-night-tint:#2d5d6d80]`}>
+    <audio ref={audio} src={`${import.meta.env.BASE_URL}audio/guess-whos-back-shadys-back.mp3`} preload="none" loop onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setFailed(true) }}/>
+    <button type="button" aria-label="Background music" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} disabled={busy} className={`${pill} gap-2 px-3.5 text-muted aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa] dark:aria-pressed:[--glass-night-tint:#2d5d6d80]`}>
       <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 8h3l3-3v10l-3-3H3z"/>
         {playing ? <path d="M12 7a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/> : <path d="m12 8 4 4m0-4-4 4"/>}
@@ -725,7 +675,7 @@ export default function App() {
       </a>
       <LiquidNav current={current}/>
       <div className="pointer-events-auto absolute top-2 right-2 flex items-center gap-2 lg:static">
-        <AmbientSound/>
+        <BackgroundMusic/>
         <ThemeSwitch dark={theme === 'dark'} onToggle={() => setThemeChoice(theme === 'dark' ? 'light' : 'dark')}/>
       </div>
     </header>
