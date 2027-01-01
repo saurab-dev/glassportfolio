@@ -668,8 +668,6 @@ export default function App() {
   const [certificates, setCertificates] = useState<Record<string, File | null>>({})
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [motionPreference, setMotionPreference] = useState<'continuous' | 'still'>('continuous')
-  const paused = reducedMotion || motionPreference === 'still'
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090c17' : '#ffffff')
@@ -710,7 +708,7 @@ export default function App() {
         <Starfield/>
         <div className="relative mt-[108px] flex-1 lg:absolute lg:inset-0 lg:mt-0">
           <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-black select-none dark:text-[#909ec3]">SAURAB</div>
-          <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
+          <Scene paused={reducedMotion || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
         <div className="relative z-[36] mx-6 flex min-h-[65px] items-center justify-center gap-3 border-t border-divider sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:mt-8 lg:justify-between">
           <span className="hidden font-mono text-xs tracking-[.13em] text-muted lg:block">ORBITAL SYSTEM</span>
@@ -763,15 +761,7 @@ export default function App() {
         </section>
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-divider py-6 text-sm text-muted">
           <span>© Saurab Bhagat</span>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex flex-wrap items-center gap-2">Motion
-              <select className={`${pill} disabled:cursor-default`} disabled={reducedMotion} value={paused ? 'still' : 'continuous'} onChange={event => setMotionPreference(event.currentTarget.value === 'still' ? 'still' : 'continuous')}>
-                <option value="continuous">Continuous</option>
-                <option value="still">{reducedMotion ? 'Still (system setting)' : 'Still'}</option>
-              </select>
-            </label>
-            <a href="#home" className={pill}>Back to orbit</a>
-          </div>
+          <a href="#home" className={pill}>Back to orbit</a>
         </footer>
       </div>
       </div>
