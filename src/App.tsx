@@ -3,16 +3,12 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
 type Entry = { title: string; mark?: string; description: string; stack?: string[]; github?: string; demo?: string }
 const skills: Entry[] = [
-  { title: 'Python', mark: 'Py', description: 'A tool I reach for when prototyping ideas, working with data, and building AI-assisted workflows.' },
-  { title: 'TypeScript', mark: 'TS', description: 'I use type safety to make frontends easier to refactor and to catch mismatches between the UI and its data.' },
-  { title: 'React', mark: '⚛', description: 'My toolkit for turning interaction ideas into reusable components and responsive interfaces.' },
-  { title: 'FastAPI', mark: 'ϟ', description: 'A lightweight way to connect Python services to the web with typed requests and documented endpoints.' },
-  { title: 'AI Development', mark: '✧', description: 'I’m interested in making AI useful through clear interfaces, thoughtful workflows, and honest feedback.' },
-  { title: 'Three.js', mark: '◇', description: 'A playground for exploring 3D scenes, lighting, spatial interactions, and dimensional interfaces.' },
-  { title: 'Git', mark: '⌘', description: 'Version control for trying ideas, tracking decisions, and collaborating without losing the thread.' },
-  { title: 'CSS', mark: '#', description: 'I use CSS to shape layouts, visual materials, and motion that adapts across screens.' },
-  { title: 'HTML', mark: '<>', description: 'The semantic foundation for interfaces that work with keyboards, screen readers, and the wider web.' },
-  { title: 'JavaScript', mark: 'JS', description: 'The language I use to turn static ideas into working interactions, prototypes, and web experiences.' },
+  { title: 'HTML', description: 'I use HTML to give web pages a clear structure.' },
+  { title: 'CSS', description: 'I use CSS to style pages and adapt layouts to different screen sizes.' },
+  { title: 'JavaScript', description: 'I use JavaScript to add interactivity to web pages.' },
+  { title: 'Figma', description: 'I use Figma to sketch layouts and prototype interfaces.' },
+  { title: 'Canva', description: 'I use Canva to put together graphics and visual layouts.' },
+  { title: 'Photoshop', description: 'I use Photoshop to edit photos and prepare images for designs.' },
 ]
 const hackathons: Entry[] = [
   { title: 'Controversial Coders', description: 'I took part in the hackathon as a member of Controversial Coders, a team of four.', stack: ['4 team members'] },
@@ -24,7 +20,7 @@ const projects: Entry[] = [
   { title: 'Life Map AI', mark: 'LM', description: 'A concept for mapping goals, milestones, and next steps with AI assistance.', stack: ['React', 'Python', 'AI'] },
 ]
 const orbits = [
-  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 337, minor: 116, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 3.61, 4.17, 5.13, 5.77, 0.12, 0.74, 1.39, 1.98, 2.53] },
+  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 337, minor: 116, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
   { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 422, minor: 164, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
   { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 502, minor: 198, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55] },
 ] as const
@@ -387,8 +383,8 @@ export default function App() {
           </div>
         </section>
         <section id="skills" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <SectionHeading num="01" label="Skills" title="My technical toolkit.">Select a skill to see where it fits in my work.</SectionHeading>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <SectionHeading num="01" label="Skills" title="My web and design toolkit.">Select a skill or tool to see how I use it.</SectionHeading>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {skills.map(item => <button key={item.title} className={`${glass} flex min-h-[66px] items-center rounded-2xl p-3 text-left text-sm font-medium transition hover:border-[#216779] hover:text-[#216779] sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}>{item.title}</button>)}
           </div>
         </section>
