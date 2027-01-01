@@ -235,11 +235,11 @@ export default function App() {
     el.style.setProperty('--py', `${((event.clientY - r.top) / r.height - .5) * 12}px`)
   }
   return <div className="min-h-screen overflow-x-clip bg-white text-[#161721]">
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-5 pt-4 sm:px-9 sm:pt-6 lg:px-[4.15vw]">
-      <a href="#home" className="pointer-events-auto hidden min-h-11 items-center text-sm font-semibold tracking-[.19em] sm:inline-flex" aria-label="Orbital home">
-        ORBITAL<span className="text-[#84451e]">.</span>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center gap-1 px-2 pt-2 lg:flex-row lg:justify-between lg:px-[4.15vw] lg:pt-6">
+      <a href="#home" className="pointer-events-auto inline-flex min-h-11 items-center rounded-full bg-white/95 px-3 text-base font-semibold tracking-tight lg:px-0" aria-label="Saurab Bhagat — Home">
+        Saurab Bhagat
       </a>
-      <nav aria-label="Main navigation" className={`${glass} pointer-events-auto mx-auto flex w-max max-w-full items-center gap-0.5 rounded-full p-1 sm:fixed sm:top-6 sm:left-1/2 sm:-translate-x-1/2 sm:gap-1`}>
+      <nav aria-label="Main navigation" className={`${glass} pointer-events-auto mx-auto flex w-max max-w-full items-center gap-0.5 rounded-full p-1 sm:gap-1 lg:fixed lg:top-6 lg:left-1/2 lg:-translate-x-1/2`}>
         {nav.map(name => { const id = name.toLowerCase(); return <a key={id} href={`#${id}`} aria-current={current === id ? 'location' : undefined} className={`flex min-h-11 items-center rounded-full px-1.5 text-sm transition sm:px-3 lg:px-4 ${current === id ? 'bg-[#96522113] text-[#763c1b] shadow-[inset_0_1px_1px_#fff,0_0_14px_#96522112]' : 'text-slate-700 hover:bg-slate-900/6 hover:text-slate-950'}`}>{name}</a> })}
       </nav>
       <div className="hidden min-h-11 items-center gap-2.5 font-mono text-xs tracking-[.13em] text-[#84451e] lg:flex"><span className="size-1.5 rounded-full bg-[#a5683e] shadow-[0_0_10px_#d3966a]"/> SIGNAL ONLINE</div>
@@ -248,7 +248,7 @@ export default function App() {
       <section ref={stage} id="home" aria-labelledby="portfolio-title" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-hidden border-b border-slate-900/12 bg-white lg:block lg:min-h-[max(755px,100svh)]">
         <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <Starfield/>
-        <div className="relative mt-[78px] aspect-[960/660] min-h-[240px] flex-1 sm:mt-[90px] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
+        <div className="relative mt-[108px] aspect-[960/660] min-h-[240px] flex-1 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
         <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-center gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:justify-between">
