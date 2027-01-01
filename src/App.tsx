@@ -250,11 +250,11 @@ export default function App() {
         <div className="relative mt-[78px] aspect-[960/615] min-h-[220px] sm:mt-[90px] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
-        <div className="relative z-[34] mx-6 -mt-1 w-fit max-w-[calc(100%-3rem)] sm:mx-10 lg:pointer-events-none lg:absolute lg:top-1/2 lg:left-[4.15vw] lg:mx-0 lg:w-[28vw] lg:max-w-[380px] lg:-translate-y-[47%]">
+        <div className="relative z-[34] mx-auto -mt-1 w-fit max-w-[calc(100%-3rem)] text-center lg:pointer-events-none lg:absolute lg:top-[44%] lg:right-[4.15vw] lg:mx-0 lg:w-[28vw] lg:max-w-[420px] lg:-translate-y-1/2 lg:text-right">
           <div className={`${glass} ${eyebrow} inline-flex items-center gap-2.5 rounded-full px-3 py-2 text-[#84451e]`}><span className="size-1.5 rounded-full bg-[#a5683e] shadow-[0_0_9px_#d3966a]"/> Independent developer</div>
           <h1 className="mt-5 text-[clamp(3.6rem,7.8vw,5.25rem)] leading-[.91] font-semibold tracking-[-.088em] lg:text-[clamp(3.9rem,5.85vw,6.25rem)]">Developer<br/><span className="bg-[linear-gradient(165deg,#71391e,#9f542d_78%)] bg-clip-text text-transparent">in orbit.</span></h1>
-          <p className="mt-5 max-w-[285px] text-[15px] leading-relaxed text-slate-700 sm:text-base">I build at the intersection of code, AI, and interactive design.</p>
-          <div className="mt-7 flex flex-wrap items-center gap-2.5">
+          <p className="mx-auto mt-5 max-w-[285px] text-[15px] leading-relaxed text-slate-700 sm:text-base lg:mr-0">I build at the intersection of code, AI, and interactive design.</p>
+          <div className="mt-7 flex justify-center lg:justify-end">
             <a href="#projects" className={`${pill} pointer-events-auto border-[#965221]/30 text-[#84451e]`}>Explore My Work</a>
           </div>
         </div>
