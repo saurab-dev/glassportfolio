@@ -25,9 +25,9 @@ const projects: Entry[] = [
   { title: 'Idea Hub', mark: 'IH', description: 'Built by my team, Controversial Coders, at SOSHackathon on November 27–28.', projectLabel: 'Team project' },
 ]
 const orbits = [
-  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 337, minor: 116, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
-  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 422, minor: 164, tilt: 0.245, depth: 150, speed: -0.069, phases: [1.05, 2.62, 4.19, 5.76] },
-  { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 502, minor: 198, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55, 4.85] },
+  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 381, minor: 133, tilt: -0.31, depth: 124, speed: 0.155, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
+  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 473, minor: 183, tilt: 0.245, depth: 150, speed: -0.124, phases: [1.05, 2.62, 4.19, 5.76] },
+  { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 555, minor: 215, tilt: -0.115, depth: 188, speed: 0.099, phases: [2.42, 3.88, 5.78, 1.55, 4.85] },
 ] as const
 const nav = ['Home', 'About', 'Skills', 'Hackathons', 'Projects', 'Contact']
 const socialLinks = [
@@ -204,7 +204,7 @@ function SwarmIntro({ paused }: { paused: boolean }) {
 }
 
 function Tracks({ front, active }: { front: boolean; active: string | null }) {
-  return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible max-lg:scale-[.88] ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
+  return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible max-lg:scale-[.82] ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
     <defs>
       {orbits.map(o => <linearGradient key={o.id} id={`beam-${o.id}-${front}`} x1="0%" y1="0%" x2="100%" y2="90%">
         <stop stopColor={o.color} stopOpacity=".36"/><stop offset=".22" stopColor={o.color} stopOpacity=".72"/><stop offset=".52" stopColor={o.color} stopOpacity={front ? '.55' : '.27'}/><stop offset=".8" stopColor={o.color} stopOpacity=".76"/><stop offset="1" stopColor={o.color} stopOpacity=".35"/>
