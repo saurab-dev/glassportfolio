@@ -2,12 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
 type Certificate = { src: string; label: string }
-type SkillLogoName = 'html5' | 'css3' | 'figma' | 'canva' | 'photoshop'
+type SkillLogoName = 'html5' | 'css3' | 'javascript' | 'figma' | 'canva' | 'photoshop'
 type Entry = { title: string; logo?: SkillLogoName; mark?: string; description: string; stack?: string[]; github?: string; demo?: string; projectLabel?: string; certificate?: Certificate }
 const skills: Entry[] = [
   { title: 'HTML', logo: 'html5', description: 'I use HTML to give web pages a clear structure.' },
   { title: 'CSS', logo: 'css3', description: 'I use CSS to style pages and adapt layouts to different screen sizes.' },
-  { title: 'JavaScript', description: 'I use JavaScript to add interactivity to web pages.' },
+  { title: 'JavaScript', logo: 'javascript', description: 'I use JavaScript to add interactivity to web pages.' },
   { title: 'Figma', logo: 'figma', description: 'I use Figma to sketch layouts and prototype interfaces.' },
   { title: 'Canva', logo: 'canva', description: 'I use Canva to put together graphics and visual layouts.' },
   { title: 'Photoshop', logo: 'photoshop', description: 'I use Photoshop to edit photos and prepare images for designs.' },
