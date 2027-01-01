@@ -283,7 +283,46 @@ function ProjectArt({ item }: { item: Entry }) {
   </svg>
 }
 
-function DetailDialog({ detail, close }: { detail: Detail | null; close: () => void }) {
+const certificateFormats = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
+
+function CertificateSlot({ title, file, onChange }: { title: string; file: File | null; onChange: (file: File | null) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState('')
+  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null)
+  const [failedPreview, setFailedPreview] = useState('')
+  useEffect(() => {
+    if (!file) return
+    const url = URL.createObjectURL(file)
+    setPreview({ file, url })
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+  const url = file && preview?.file === file ? preview.url : null
+  return <section aria-labelledby="certificate-title" className="mt-6 rounded-2xl border border-slate-900/12 bg-white/65 p-4 sm:p-5">
+    <h3 id="certificate-title" className="text-lg font-semibold">Certificate</h3>
+    <p className="mt-1 text-sm text-slate-700">Choose a PDF, PNG, JPG, or WebP up to 10 MB. Previews stay in this tab and aren’t published.</p>
+    {file && <p role="status" className="mt-3 text-sm font-medium break-all text-slate-800">{file.name}</p>}
+    {url && file?.type.startsWith('image/') && (failedPreview === url
+      ? <p role="status" className="mt-3 text-sm text-slate-700">Couldn’t display this image. Try opening the certificate or choosing another file.</p>
+      : <img src={url} alt={`Certificate preview for ${title}`} onError={() => setFailedPreview(url)} className="mt-3 max-h-64 w-full rounded-xl border border-slate-900/12 bg-white object-contain"/>)}
+    <input ref={input} hidden type="file" accept={certificateFormats.join(',')} onChange={event => {
+      const selected = event.currentTarget.files?.[0]
+      event.currentTarget.value = ''
+      if (!selected) return
+      if (!certificateFormats.includes(selected.type)) { setError('Choose a PDF, PNG, JPG, or WebP file.'); return }
+      if (selected.size > 10 * 1024 * 1024) { setError('Choose a file that is 10 MB or smaller.'); return }
+      setError('')
+      onChange(selected)
+    }}/>
+    {error && <p role="alert" className="mt-3 text-sm font-medium text-red-800">{error}</p>}
+    <div className="mt-4 flex flex-wrap gap-2">
+      <button type="button" className={pill} onClick={() => input.current?.click()}>{file ? 'Replace certificate' : 'Add certificate'}</button>
+      {url && <a href={url} target="_blank" rel="noopener noreferrer" className={pill}>Open certificate</a>}
+      {file && <button type="button" className={pill} onClick={() => { setError(''); onChange(null) }}>Remove</button>}
+    </div>
+  </section>
+}
+
+function DetailDialog({ detail, close, certificate, onCertificateChange }: { detail: Detail | null; close: () => void; certificate: File | null; onCertificateChange: (file: File | null) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -310,6 +349,7 @@ function DetailDialog({ detail, close }: { detail: Detail | null; close: () => v
       <h2 id="detail-title" className="mt-4 text-3xl font-semibold">{detail.item.title}</h2>
       <p className="mt-3 text-base leading-relaxed text-slate-700">{detail.item.description}</p>
       {detail.item.stack && <div className="mt-5 flex flex-wrap gap-2">{detail.item.stack.map(s => <span className="rounded-full border border-slate-900/12 bg-white/60 px-3 py-1 text-sm" key={s}>{s}</span>)}</div>}
+      {detail.orbit.id === 'hackathons' && <CertificateSlot key={detail.item.title} title={detail.item.title} file={certificate} onChange={onCertificateChange}/>}
       {detail.orbit.id === 'projects' && <div className="mt-6 flex flex-wrap gap-2">
         {([{ name: 'GitHub', url: detail.item.github }, { name: 'Live demo', url: detail.item.demo }] as const).map(link => link.url ? <a key={link.name} href={link.url} target="_blank" rel="noreferrer" className={pill}>{link.name}</a> : <span key={link.name} className="inline-flex items-center rounded-full border border-slate-900/12 px-3 py-2 text-sm text-slate-700">{link.name} not yet added</span>)}
       </div>}
@@ -329,6 +369,7 @@ export default function App() {
   const [current, setCurrent] = useState('home')
   const [active, setActive] = useState<string | null>(null)
   const [detail, setDetail] = useState<Detail | null>(null)
+  const [certificates, setCertificates] = useState<Record<string, File | null>>({})
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [reduced, setReduced] = useState(paused)
   const stage = useRef<HTMLElement>(null)
@@ -395,7 +436,7 @@ export default function App() {
           </div>
         </section>
         <section id="hackathons" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <SectionHeading num="02" label="Hackathons" title="Building against the clock."/>
+          <SectionHeading num="02" label="Hackathons" title="Building against the clock.">Open any entry to see its details or add a certificate preview.</SectionHeading>
           <ol className="space-y-4 border-l border-[#96522150] pl-5 sm:pl-8">
             {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#965221] shadow-[0_0_12px_#96522150] sm:-left-[37px]"/><button onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} block w-full rounded-2xl p-4 text-left transition hover:border-[#965221] sm:p-5`}><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-slate-700">{item.stack?.join(' · ')}</span></button></li>)}
           </ol>
@@ -420,6 +461,8 @@ export default function App() {
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/12 py-6 text-sm text-slate-700"><span>© {new Date().getFullYear()} Orbital Portfolio</span><a href="#home" className={pill}>Back to orbit</a></footer>
       </div>
     </main>
-    <DetailDialog detail={detail} close={() => { setDetail(null); setActive(null) }}/>
+    <DetailDialog detail={detail} close={() => { setDetail(null); setActive(null) }} certificate={detail ? certificates[detail.item.title] ?? null : null} onCertificateChange={file => {
+      if (detail?.orbit.id === 'hackathons') setCertificates(previous => ({ ...previous, [detail.item.title]: file }))
+    }}/>
   </div>
 }
