@@ -1,1 +1,10 @@
-{}
+{
+  "description": "An immersive developer portfolio showcasing skills, hackathon achievements, and projects through interactive 3D orbits, with profile and contact details.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
