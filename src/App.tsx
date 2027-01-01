@@ -127,7 +127,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [paused])
-  return <div ref={scene} className="pointer-events-none absolute left-1/2 top-[25px] aspect-[960/660] w-[min(102%,1040px)] -translate-x-1/2 sm:top-[5px] lg:top-1/2 lg:w-[min(73.7vw,1090px)] lg:-translate-y-1/2">
+  return <div ref={scene} className="pointer-events-none absolute left-1/2 top-1/2 aspect-[960/660] w-[min(102%,1040px)] -translate-1/2 lg:w-[min(73.7vw,1090px)]">
     <div className="absolute inset-[8%_17%_7%] bg-[radial-gradient(ellipse_at_50%_48%,#e3e9f375,transparent_67%)]"/>
     <Tracks front={false} active={active}/>
     <div className="absolute left-1/2 top-[9%] z-20 h-[80%] w-[34%] -translate-x-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:w-[32%]">
@@ -245,20 +245,13 @@ export default function App() {
       <div className="hidden min-h-11 items-center gap-2.5 font-mono text-xs tracking-[.13em] text-[#84451e] lg:flex"><span className="size-1.5 rounded-full bg-[#a5683e] shadow-[0_0_10px_#d3966a]"/> SIGNAL ONLINE</div>
     </header>
     <main>
-      <section ref={stage} id="home" aria-label="Orbital portfolio introduction" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(720px,100svh)] flex-col overflow-hidden border-b border-slate-900/12 bg-white lg:block lg:min-h-[max(755px,100svh)]">
+      <section ref={stage} id="home" aria-labelledby="portfolio-title" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-hidden border-b border-slate-900/12 bg-white lg:block lg:min-h-[max(755px,100svh)]">
+        <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <Starfield/>
-        <div className="relative mt-[78px] aspect-[960/615] min-h-[220px] sm:mt-[90px] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
+        <div className="relative mt-[78px] aspect-[960/660] min-h-[240px] flex-1 sm:mt-[90px] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
-        <div className="relative z-[34] mx-auto -mt-1 w-fit max-w-[calc(100%-3rem)] text-center lg:pointer-events-none lg:absolute lg:top-[44%] lg:right-[4.15vw] lg:mx-0 lg:w-[28vw] lg:max-w-[420px] lg:-translate-y-1/2 lg:text-right">
-          <div className={`${glass} ${eyebrow} inline-flex items-center gap-2.5 rounded-full px-3 py-2 text-[#84451e]`}><span className="size-1.5 rounded-full bg-[#a5683e] shadow-[0_0_9px_#d3966a]"/> Independent developer</div>
-          <h1 className="mt-5 text-[clamp(3.6rem,7.8vw,5.25rem)] leading-[.91] font-semibold tracking-[-.088em] lg:text-[clamp(3.9rem,5.85vw,6.25rem)]">Developer<br/><span className="bg-[linear-gradient(165deg,#71391e,#9f542d_78%)] bg-clip-text text-transparent">in orbit.</span></h1>
-          <p className="mx-auto mt-5 max-w-[285px] text-[15px] leading-relaxed text-slate-700 sm:text-base lg:mr-0">I build at the intersection of code, AI, and interactive design.</p>
-          <div className="mt-7 flex justify-center lg:justify-end">
-            <a href="#projects" className={`${pill} pointer-events-auto border-[#965221]/30 text-[#84451e]`}>Explore My Work</a>
-          </div>
-        </div>
-        <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-between gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0">
+        <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-center gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:justify-between">
           <span className="hidden items-center gap-2.5 font-mono text-xs tracking-[.13em] text-slate-700 lg:flex">ORBITAL SYSTEM <span className="text-[#84451e]">/ 01</span></span>
           <a href="#about" className={`${eyebrow} inline-flex min-h-11 items-center text-slate-700 hover:text-[#84451e] lg:absolute lg:left-1/2 lg:-translate-x-1/2`}>Scroll to explore</a>
           <button type="button" disabled={reduced} aria-pressed={paused} onClick={() => { if (stage.current) { stage.current.style.setProperty('--px', '0px'); stage.current.style.setProperty('--py', '0px') }; setPaused(v => !v) }} className={`${pill} !px-3 disabled:cursor-default max-lg:hidden`}>{reduced ? 'Reduced motion' : paused ? 'Resume motion' : 'Pause motion'}</button>
