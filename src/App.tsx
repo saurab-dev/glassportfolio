@@ -45,13 +45,13 @@ const projects: Entry[] = [
   { title: 'Life Map AI', mark: 'LM', description: 'A concept for mapping goals, milestones, and next steps with AI assistance.', stack: ['React', 'Python', 'AI'] },
 ]
 const orbits = [
-  { id: 'skills', name: 'Skills', label: 'Technical toolkit', color: '#8cdeec', icon: 'code', items: skills, radius: 291, minor: 99, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 3.61, 4.17, 5.13, 5.77, 0.12, 0.74, 1.39, 1.98, 2.53] },
-  { id: 'hackathons', name: 'Hackathons', label: 'Teams & milestones', color: '#ffc083', icon: 'trophy', items: hackathons, radius: 365, minor: 147, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
-  { id: 'projects', name: 'Projects', label: 'Selected builds', color: '#d3bbff', icon: 'layers', items: projects, radius: 431, minor: 178, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55] },
+  { id: 'skills', name: 'Skills', label: 'Technical toolkit', color: '#216779', icon: 'code', items: skills, radius: 291, minor: 99, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 3.61, 4.17, 5.13, 5.77, 0.12, 0.74, 1.39, 1.98, 2.53] },
+  { id: 'hackathons', name: 'Hackathons', label: 'Teams & milestones', color: '#965221', icon: 'trophy', items: hackathons, radius: 365, minor: 147, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
+  { id: 'projects', name: 'Projects', label: 'Selected builds', color: '#64458c', icon: 'layers', items: projects, radius: 431, minor: 178, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55] },
 ] as const
 const nav = ['Home', 'About', 'Skills', 'Hackathons', 'Projects', 'Contact']
-const glass = 'border border-white/18 bg-[linear-gradient(155deg,#ffffff17,transparent_46%),linear-gradient(0deg,#141318a6,#1c192097)] shadow-[inset_0_1px_1px_#ffffff21,0_12px_30px_#0005] backdrop-blur-xl'
-const pill = `${glass} inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition hover:-translate-y-0.5 hover:border-[#f4c38f]/65 hover:text-[#ffdbb1]`
+const glass = 'border border-slate-900/12 bg-[linear-gradient(155deg,#fffffff2,transparent_58%),linear-gradient(0deg,#f2f3f8df,#ffffffe0)] shadow-[inset_0_1px_2px_#fff,0_8px_24px_#35436714] backdrop-blur-xl'
+const pill = `${glass} inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition hover:-translate-y-0.5 hover:border-[#965221]/55 hover:text-[#84451e]`
 const eyebrow = 'font-mono text-sm uppercase tracking-[0.16em]'
 
 type Orbit = (typeof orbits)[number]
@@ -78,15 +78,15 @@ const stars = Array.from({ length: 142 }, (_, i) => ({
 }))
 function Starfield() {
   return <svg aria-hidden="true" viewBox="0 0 1440 850" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full">
-    {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.size} fill={i % 4 === 0 ? '#ffc085' : '#d5e7fb'} opacity={s.opacity}/>)}
-    {[[307, 232], [1005, 155], [1143, 611], [605, 673], [833, 109], [478, 399], [1290, 235]].map(([x, y], i) => <path key={i} d={`M${x - 5} ${y}h10m-5-5v10`} stroke="#ffd9ae" strokeWidth=".7" opacity=".55"/>)}
+    {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.size} fill={i % 4 === 0 ? '#ad815c' : '#8f9db4'} opacity={s.opacity}/>)}
+    {[[307, 232], [1005, 155], [1143, 611], [605, 673], [833, 109], [478, 399], [1290, 235]].map(([x, y], i) => <path key={i} d={`M${x - 5} ${y}h10m-5-5v10`} stroke="#a78568" strokeWidth=".7" opacity=".55"/>)}
   </svg>
 }
 function Tracks({ front, active }: { front: boolean; active: string | null }) {
-  return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full ${front ? 'z-[25]' : 'z-0'}`}>
+  return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
     <defs>
       {orbits.map(o => <linearGradient key={o.id} id={`beam-${o.id}-${front}`} x1="0%" y1="0%" x2="100%" y2="90%">
-        <stop stopColor={o.color} stopOpacity=".22"/><stop offset=".22" stopColor={o.color} stopOpacity=".85"/><stop offset=".52" stopColor={o.color} stopOpacity={front ? '.42' : '.12'}/><stop offset=".8" stopColor="#fff3dd" stopOpacity=".95"/><stop offset="1" stopColor={o.color} stopOpacity=".35"/>
+        <stop stopColor={o.color} stopOpacity=".36"/><stop offset=".22" stopColor={o.color} stopOpacity=".72"/><stop offset=".52" stopColor={o.color} stopOpacity={front ? '.55' : '.27'}/><stop offset=".8" stopColor={o.color} stopOpacity=".76"/><stop offset="1" stopColor={o.color} stopOpacity=".35"/>
       </linearGradient>)}
       {!front && <radialGradient id="plinth"><stop stopColor="#e9a564" stopOpacity=".21"/><stop offset="1" stopColor="#e9a564" stopOpacity="0"/></radialGradient>}
     </defs>
@@ -143,17 +143,17 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [paused])
-  return <div ref={scene} className="pointer-events-none absolute left-1/2 top-[25px] aspect-[960/660] w-[min(102%,1040px)] -translate-x-1/2 sm:top-[5px] lg:top-1/2 lg:w-[min(73.7vw,1090px)] lg:-translate-y-1/2" style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
-    <div className="absolute inset-[8%_17%_7%] bg-[radial-gradient(ellipse_at_53%_48%,#b97a4a34,transparent_67%)]"/>
+  return <div ref={scene} className="pointer-events-none absolute left-1/2 top-[25px] aspect-[960/660] w-[min(102%,1040px)] -translate-x-1/2 sm:top-[5px] lg:top-1/2 lg:w-[min(73.7vw,1090px)] lg:-translate-y-1/2">
+    <div className="absolute inset-[8%_17%_7%] bg-[radial-gradient(ellipse_at_50%_48%,#e3e9f375,transparent_67%)]"/>
     <Tracks front={false} active={active}/>
-    <div className="absolute left-1/2 top-[12%] z-20 h-[75%] w-[28.7%] -translate-x-[49%] [mask-image:linear-gradient(#000_0%,#000_73%,transparent_100%)] lg:w-[28%]">
-      {portraitFailed ? <div className="grid h-[70%] place-content-center rounded-full border border-white/20 bg-[#252025] text-center text-sm text-[#f4c38f]">Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Developer wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none drop-shadow-[0_0_22px_#edb57d55]"/>}
+    <div className="absolute left-1/2 top-[12%] z-20 h-[75%] w-[28.7%] -translate-x-1/2 [mask-image:linear-gradient(#000_0%,#000_73%,transparent_100%)] lg:w-[28%]">
+      {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-slate-700`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Developer wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none drop-shadow-[0_6px_22px_#41516a26]"/>}
     </div>
     <Tracks front active={active}/>
     {orbits.map((o, i) => o.items.map((item, j) => {
       const p = position(o, o.phases[j])
-      return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={() => { hover.current = true; setActive(o.id) }} onPointerLeave={() => { hover.current = false; setActive(null) }} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute hidden min-h-[48px] -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-[14px] leading-none transition-[border-color,box-shadow,opacity] hover:border-[var(--accent)] hover:shadow-[0_0_24px_color-mix(in_srgb,var(--accent),transparent_70%)] focus-visible:border-[var(--accent)] lg:flex`} style={{ '--accent': o.color, left: `${p.x / 9.6}%`, top: `${p.y / 6.6}%`, scale: 'var(--node-scale, 1)', opacity: active && active !== o.id ? .65 : 'var(--node-opacity, 1)' } as CSSProperties}>
-        <span className="grid size-[24px] place-items-center rounded-[6px] bg-white/8 font-mono text-sm text-[var(--accent)]">{o.id === 'hackathons' ? <Icon name="trophy" size={15}/> : o.id === 'projects' ? <Icon name="layers" size={15}/> : item.mark}</span>
+      return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={() => { hover.current = true; setActive(o.id) }} onPointerLeave={() => { hover.current = false; setActive(null) }} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute hidden min-h-[48px] -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-[14px] leading-none transition-[border-color,box-shadow] hover:border-[var(--accent)] hover:shadow-[0_0_24px_color-mix(in_srgb,var(--accent),transparent_75%)] focus-visible:border-[var(--accent)] lg:flex`} style={{ '--accent': o.color, left: `${p.x / 9.6}%`, top: `${p.y / 6.6}%`, marginLeft: 'var(--px, 0px)', marginTop: 'var(--py, 0px)', scale: 'var(--node-scale, 1)' } as CSSProperties}>
+        <span className="grid size-[24px] place-items-center rounded-[6px] bg-[color-mix(in_srgb,var(--accent),transparent_91%)] font-mono text-sm text-[var(--accent)]">{o.id === 'hackathons' ? <Icon name="trophy" size={15}/> : o.id === 'projects' ? <Icon name="layers" size={15}/> : item.mark}</span>
         <span>{item.title}</span>
         {o.id === 'projects' && <span className={`${glass} invisible absolute top-full left-1/2 mt-2 w-48 -translate-x-1/2 rounded-xl p-2 text-left whitespace-normal group-hover:visible group-focus-visible:visible`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
       </button>
@@ -163,8 +163,8 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
 
 function ProjectArt({ item }: { item: Entry }) {
   const n = projects.indexOf(item)
-  const color = ['#87e8d8', '#86bcff', '#ffc17e', '#d9abff'][n] ?? '#d9abff'
-  return <svg role="img" aria-label={`${item.title} abstract concept preview`} viewBox="0 0 480 230" className="block w-full rounded-xl border border-white/10 bg-[#0c0c13]" style={{ color }}>
+  const color = ['#16685d', '#285f9c', '#965221', '#64458c'][n] ?? '#64458c'
+  return <svg role="img" aria-label={`${item.title} abstract concept preview`} viewBox="0 0 480 230" className="block w-full rounded-xl border border-slate-900/10 bg-[color-mix(in_srgb,currentColor_5%,white)]" style={{ color }}>
     <path d="M0 30h480M0 80h480M0 130h480M0 180h480M40 0v230M90 0v230M140 0v230M190 0v230M240 0v230M290 0v230M340 0v230M390 0v230M440 0v230" stroke="currentColor" opacity=".12"/>
     <circle cx="241" cy="115" r="76" fill="currentColor" opacity=".09"/>
     <circle cx="241" cy="115" r="85" fill="none" stroke="currentColor" opacity=".55" strokeDasharray="1 7"/>
@@ -194,7 +194,7 @@ function DetailDialog({ detail, close }: { detail: Detail | null; close: () => v
       if (previous instanceof HTMLElement) previous.focus({ preventScroll: true })
     }
   }, [detail])
-  return <dialog ref={dialog} aria-labelledby="detail-title" onCancel={e => { e.preventDefault(); close() }} onClick={e => { if (e.target === e.currentTarget) close() }} className={`${glass} fixed inset-0 m-auto max-h-[88dvh] w-[min(92vw,580px)] overflow-auto rounded-3xl p-0 text-[#f6f0e7] backdrop:bg-black/72 backdrop:backdrop-blur-sm`}>
+  return <dialog ref={dialog} aria-labelledby="detail-title" onCancel={e => { e.preventDefault(); close() }} onClick={e => { if (e.target === e.currentTarget) close() }} className={`${glass} fixed inset-0 m-auto max-h-[88dvh] w-[min(92vw,580px)] overflow-auto rounded-3xl p-0 text-slate-900 backdrop:bg-slate-900/30 backdrop:backdrop-blur-sm`}>
     {detail && <div className="p-6 sm:p-8">
       <div className="mb-4 flex items-center justify-between gap-4">
         <span className={eyebrow} style={{ color: detail.orbit.color }}>{detail.orbit.name} / Details</span>
@@ -202,10 +202,10 @@ function DetailDialog({ detail, close }: { detail: Detail | null; close: () => v
       </div>
       {detail.orbit.id === 'projects' && <ProjectArt item={detail.item}/>}
       <h2 id="detail-title" className="mt-4 text-3xl font-semibold">{detail.item.title}</h2>
-      <p className="mt-3 text-base leading-relaxed text-[#d3c9c1]">{detail.item.description}</p>
-      {detail.item.stack && <div className="mt-5 flex flex-wrap gap-2">{detail.item.stack.map(s => <span className="rounded-full border border-white/20 bg-white/6 px-3 py-1 text-sm" key={s}>{s}</span>)}</div>}
+      <p className="mt-3 text-base leading-relaxed text-slate-700">{detail.item.description}</p>
+      {detail.item.stack && <div className="mt-5 flex flex-wrap gap-2">{detail.item.stack.map(s => <span className="rounded-full border border-slate-900/12 bg-white/60 px-3 py-1 text-sm" key={s}>{s}</span>)}</div>}
       {detail.orbit.id === 'projects' && <div className="mt-6 flex flex-wrap gap-2">
-        {([{ name: 'GitHub', url: detail.item.github, icon: 'github' }, { name: 'Live demo', url: detail.item.demo, icon: 'arrow' }] as const).map(link => link.url ? <a key={link.name} href={link.url} target="_blank" rel="noreferrer" className={pill}><Icon name={link.icon} size={16}/>{link.name}</a> : <span key={link.name} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-sm text-[#d3c9c1]"><Icon name={link.icon} size={16}/>{link.name} not yet added</span>)}
+        {([{ name: 'GitHub', url: detail.item.github, icon: 'github' }, { name: 'Live demo', url: detail.item.demo, icon: 'arrow' }] as const).map(link => link.url ? <a key={link.name} href={link.url} target="_blank" rel="noreferrer" className={pill}><Icon name={link.icon} size={16}/>{link.name}</a> : <span key={link.name} className="inline-flex items-center gap-2 rounded-full border border-slate-900/12 px-3 py-2 text-sm text-slate-700"><Icon name={link.icon} size={16}/>{link.name} not yet added</span>)}
       </div>}
     </div>}
   </dialog>
@@ -213,9 +213,9 @@ function DetailDialog({ detail, close }: { detail: Detail | null; close: () => v
 
 function SectionHeading({ num, label, title, children }: { num: string; label: string; title: string; children?: React.ReactNode }) {
   return <div className="mb-8 max-w-2xl sm:mb-10">
-    <p className={`${eyebrow} mb-3 text-[#efb984]`}>{num} <span className="mx-2 text-[#a59185]">/</span> {label}</p>
+    <p className={`${eyebrow} mb-3 text-[#84451e]`}>{num} <span className="mx-2 text-slate-600">/</span> {label}</p>
     <h2 className="text-4xl leading-[1.04] font-semibold tracking-[-0.065em] sm:text-6xl">{title}</h2>
-    {children && <p className="mt-4 max-w-xl text-base leading-relaxed text-[#c9c0bb]">{children}</p>}
+    {children && <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-700">{children}</p>}
   </div>
 }
 
@@ -251,85 +251,84 @@ export default function App() {
     el.style.setProperty('--px', `${((event.clientX - r.left) / r.width - .5) * 17}px`)
     el.style.setProperty('--py', `${((event.clientY - r.top) / r.height - .5) * 12}px`)
   }
-  return <div className="min-h-screen overflow-x-clip bg-[#09090c] text-[#f6f0e7]">
+  return <div className="min-h-screen overflow-x-clip bg-white text-[#161721]">
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-center justify-between px-5 pt-4 sm:px-9 sm:pt-6 lg:px-[4.15vw]">
       <a href="#home" className="pointer-events-auto hidden min-h-11 items-center gap-2.5 text-sm font-semibold tracking-[.19em] sm:inline-flex" aria-label="Orbital home">
-        <span className={`${glass} grid size-10 place-content-center rounded-full text-[#ffcc98]`}><Icon name="orbit" size={21}/></span> ORBITAL<span className="-ml-2 text-[#efb984]">.</span>
+        <span className={`${glass} grid size-10 place-content-center rounded-full text-[#84451e]`}><Icon name="orbit" size={21}/></span> ORBITAL<span className="-ml-2 text-[#84451e]">.</span>
       </a>
       <nav aria-label="Main navigation" className={`${glass} pointer-events-auto mx-auto flex w-max max-w-full items-center gap-0.5 rounded-full p-1 sm:fixed sm:top-6 sm:left-1/2 sm:-translate-x-1/2 sm:gap-1`}>
-        {nav.map(name => { const id = name.toLowerCase(); return <a key={id} href={`#${id}`} aria-current={current === id ? 'location' : undefined} className={`flex min-h-11 items-center rounded-full px-1.5 text-sm transition sm:px-3 lg:px-4 ${current === id ? 'bg-[#ffe4c722] text-[#fff6e9] shadow-[inset_0_1px_1px_#ffffff45,0_0_18px_#d9974f12]' : 'text-[#d2c9c2] hover:bg-white/10 hover:text-white'}`}>{name}</a> })}
+        {nav.map(name => { const id = name.toLowerCase(); return <a key={id} href={`#${id}`} aria-current={current === id ? 'location' : undefined} className={`flex min-h-11 items-center rounded-full px-1.5 text-sm transition sm:px-3 lg:px-4 ${current === id ? 'bg-[#96522113] text-[#763c1b] shadow-[inset_0_1px_1px_#fff,0_0_14px_#96522112]' : 'text-slate-700 hover:bg-slate-900/6 hover:text-slate-950'}`}>{name}</a> })}
       </nav>
-      <div className="hidden min-h-11 items-center gap-2.5 font-mono text-xs tracking-[.13em] text-[#e2c6ae] lg:flex"><span className="size-1.5 rounded-full bg-[#edb781] shadow-[0_0_10px_#ffb678]"/> SIGNAL ONLINE</div>
+      <div className="hidden min-h-11 items-center gap-2.5 font-mono text-xs tracking-[.13em] text-[#84451e] lg:flex"><span className="size-1.5 rounded-full bg-[#a5683e] shadow-[0_0_10px_#d3966a]"/> SIGNAL ONLINE</div>
     </header>
     <main>
-      <section ref={stage} id="home" aria-label="Orbital portfolio introduction" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(720px,100svh)] flex-col overflow-hidden border-b border-[#e6b18629] bg-[radial-gradient(ellipse_at_50%_54%,#302019_0%,#160f12_33%,#09090d_68%)] lg:block lg:min-h-[max(755px,100svh)]">
+      <section ref={stage} id="home" aria-label="Orbital portfolio introduction" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(720px,100svh)] flex-col overflow-hidden border-b border-slate-900/12 bg-white lg:block lg:min-h-[max(755px,100svh)]">
         <Starfield/>
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#09090d_0%,transparent_29%,transparent_70%,#09090d_100%)]"/>
         <div className="relative mt-[78px] aspect-[960/615] min-h-[220px] sm:mt-[90px] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
         <div className="relative z-[34] mx-6 -mt-1 w-fit max-w-[calc(100%-3rem)] sm:mx-10 lg:pointer-events-none lg:absolute lg:top-1/2 lg:left-[4.15vw] lg:mx-0 lg:w-[28vw] lg:max-w-[380px] lg:-translate-y-[47%]">
-          <div className={`${glass} ${eyebrow} inline-flex items-center gap-2.5 rounded-full px-3 py-2 text-[#f2c59e]`}><span className="size-1.5 rounded-full bg-[#f2b077] shadow-[0_0_9px_#ffac70]"/> Independent developer</div>
-          <h1 className="mt-5 text-[clamp(3.6rem,7.8vw,5.25rem)] leading-[.91] font-semibold tracking-[-.088em] lg:text-[clamp(3.9rem,5.85vw,6.25rem)]">Developer<br/><span className="bg-[linear-gradient(165deg,#fce7d0,#e9ab75_78%)] bg-clip-text text-transparent">in orbit.</span></h1>
-          <p className="mt-5 max-w-[285px] text-[15px] leading-relaxed text-[#d4c8bf] sm:text-base">I build at the intersection of code, AI, and interactive design.</p>
+          <div className={`${glass} ${eyebrow} inline-flex items-center gap-2.5 rounded-full px-3 py-2 text-[#84451e]`}><span className="size-1.5 rounded-full bg-[#a5683e] shadow-[0_0_9px_#d3966a]"/> Independent developer</div>
+          <h1 className="mt-5 text-[clamp(3.6rem,7.8vw,5.25rem)] leading-[.91] font-semibold tracking-[-.088em] lg:text-[clamp(3.9rem,5.85vw,6.25rem)]">Developer<br/><span className="bg-[linear-gradient(165deg,#71391e,#9f542d_78%)] bg-clip-text text-transparent">in orbit.</span></h1>
+          <p className="mt-5 max-w-[285px] text-[15px] leading-relaxed text-slate-700 sm:text-base">I build at the intersection of code, AI, and interactive design.</p>
           <div className="mt-7 flex flex-wrap items-center gap-2.5">
-            <a href="#projects" className={`${pill} pointer-events-auto border-[#edb08065] text-[#ffe0c3]`}>Explore My Work <Icon name="arrow" size={17}/></a>
+            <a href="#projects" className={`${pill} pointer-events-auto border-[#965221]/30 text-[#84451e]`}>Explore My Work <Icon name="arrow" size={17}/></a>
             <a href="/cv-draft.txt" download className={`${pill} pointer-events-auto`} title="Download draft CV"><Icon name="download" size={16}/> CV</a>
           </div>
         </div>
         <aside aria-label="Orbit index" className="relative z-[35] mx-6 mt-8 sm:mx-10 lg:absolute lg:top-1/2 lg:right-[4.15vw] lg:mx-0 lg:mt-0 lg:w-[min(15.5vw,222px)] lg:-translate-y-[45%]">
-          <div className={`${eyebrow} mb-3 flex items-center gap-2 text-[#e1c9b5]`}><span className="h-px w-5 bg-[#d9a879]"/> Orbit index</div>
+          <div className={`${eyebrow} mb-3 flex items-center gap-2 text-slate-700`}><span className="h-px w-5 bg-[#ad815c]"/> Orbit index</div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
             {orbits.map((o, i) => <a key={o.id} href={`#${o.id}`} onPointerEnter={() => setActive(o.id)} onPointerLeave={() => setActive(null)} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} className={`${glass} group flex min-h-[63px] items-center gap-2.5 rounded-[15px] px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-[var(--accent)]`} style={{ '--accent': o.color } as CSSProperties}>
               <span className="grid size-9 shrink-0 place-content-center rounded-xl border border-[color-mix(in_srgb,var(--accent),transparent_75%)] bg-[color-mix(in_srgb,var(--accent),transparent_91%)] text-[var(--accent)]"><Icon name={o.icon} size={17}/></span>
-              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{o.name}</span><span className="block text-sm leading-snug text-[#ccc1ba]">{o.label}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{o.name}</span><span className="block text-sm leading-snug text-slate-700">{o.label}</span></span>
               <span className="font-mono text-xs text-[var(--accent)]">0{i + 1}</span>
             </a>)}
           </div>
         </aside>
-        <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-between gap-3 border-t border-[#e8b48b35] sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0">
-          <span className="hidden items-center gap-2.5 font-mono text-xs tracking-[.13em] text-[#dac3b2] lg:flex"><Icon name="orbit" size={17}/> ORBITAL SYSTEM <span className="text-[#f1b781]">/ 01</span></span>
-          <a href="#about" className={`${eyebrow} inline-flex min-h-11 items-center gap-2 text-[#e1c7b0] hover:text-white lg:absolute lg:left-1/2 lg:-translate-x-1/2`}><Icon name="down" size={16}/> Scroll to explore</a>
+        <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-between gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0">
+          <span className="hidden items-center gap-2.5 font-mono text-xs tracking-[.13em] text-slate-700 lg:flex"><Icon name="orbit" size={17}/> ORBITAL SYSTEM <span className="text-[#84451e]">/ 01</span></span>
+          <a href="#about" className={`${eyebrow} inline-flex min-h-11 items-center gap-2 text-slate-700 hover:text-[#84451e] lg:absolute lg:left-1/2 lg:-translate-x-1/2`}><Icon name="down" size={16}/> Scroll to explore</a>
           <button type="button" disabled={reduced} aria-pressed={paused} onClick={() => { if (stage.current) { stage.current.style.setProperty('--px', '0px'); stage.current.style.setProperty('--py', '0px') }; setPaused(v => !v) }} className={`${pill} !px-3 disabled:cursor-default max-lg:hidden`}><Icon name={paused ? 'play' : 'pause'} size={16}/>{reduced ? 'Reduced motion' : paused ? 'Resume motion' : 'Pause motion'}</button>
         </div>
       </section>
       <div className="mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-[4.15vw]">
-        <section id="about" className="scroll-mt-24 border-b border-white/12 py-18 sm:py-24">
+        <section id="about" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
           <div className={`${glass} relative isolate overflow-hidden rounded-[30px] p-7 sm:p-12`}>
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_100%_0%,#91563745,transparent_65%)]"/>
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_100%_0%,#d4a28028,transparent_65%)]"/>
             <SectionHeading num="00" label="About me" title="Curiosity is my starting point.">I’m a creative developer interested in technology, AI, and interactive digital experiences. I like taking ideas from a rough sketch to something you can actually use, explore, and learn from.</SectionHeading>
             <div className="flex flex-wrap gap-3"><a href="#projects" className={pill}>View Projects <Icon name="arrow" size={17}/></a><a href="#contact" className={pill}>Contact Me <Icon name="mail" size={17}/></a></div>
           </div>
         </section>
-        <section id="skills" className="scroll-mt-24 border-b border-white/12 py-18 sm:py-24">
+        <section id="skills" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
           <SectionHeading num="01" label="Skills" title="My technical toolkit.">Select a skill to see where it fits in my work.</SectionHeading>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {skills.map(item => <button key={item.title} className={`${glass} flex min-h-[66px] items-center gap-2.5 rounded-2xl p-3 text-left text-sm transition hover:border-[#8cdeec] hover:text-[#b7ecf5] sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}><span className="grid size-8 shrink-0 place-content-center rounded-lg bg-[#8cdeec18] font-mono text-[#8cdeec]">{item.mark}</span>{item.title}</button>)}
+            {skills.map(item => <button key={item.title} className={`${glass} flex min-h-[66px] items-center gap-2.5 rounded-2xl p-3 text-left text-sm transition hover:border-[#216779] hover:text-[#216779] sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}><span className="grid size-8 shrink-0 place-content-center rounded-lg bg-[#21677912] font-mono text-[#216779]">{item.mark}</span>{item.title}</button>)}
           </div>
         </section>
-        <section id="hackathons" className="scroll-mt-24 border-b border-white/12 py-18 sm:py-24">
+        <section id="hackathons" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
           <SectionHeading num="02" label="Hackathons" title="Building against the clock.">A timeline for team projects, milestones, and lessons learned. The entries below are placeholders.</SectionHeading>
-          <ol className="space-y-4 border-l border-[#ffc08350] pl-5 sm:pl-8">
-            {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#ffc083] shadow-[0_0_12px_#ffc083] sm:-left-[37px]"/><button onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} flex w-full items-center gap-4 rounded-2xl p-4 text-left transition hover:border-[#ffc083] sm:p-5`}><Icon name="trophy"/><span className="flex-1"><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-[#d0c4ba]">{item.stack?.join(' · ')}</span></span><Icon name="arrow"/></button></li>)}
+          <ol className="space-y-4 border-l border-[#96522150] pl-5 sm:pl-8">
+            {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#965221] shadow-[0_0_12px_#96522150] sm:-left-[37px]"/><button onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} flex w-full items-center gap-4 rounded-2xl p-4 text-left transition hover:border-[#965221] sm:p-5`}><Icon name="trophy"/><span className="flex-1"><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-slate-700">{item.stack?.join(' · ')}</span></span><Icon name="arrow"/></button></li>)}
           </ol>
         </section>
-        <section id="projects" className="scroll-mt-24 border-b border-white/12 py-18 sm:py-24">
+        <section id="projects" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
           <SectionHeading num="03" label="Projects" title="Selected builds.">Four project concepts, each with a visual preview and a proposed stack.</SectionHeading>
           <div className="grid gap-5 md:grid-cols-2">
-            {projects.map((item, i) => <button key={item.title} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glass} group rounded-[25px] p-3 text-left transition hover:-translate-y-1 hover:border-[#d3bbff] sm:p-4`}>
+            {projects.map((item, i) => <button key={item.title} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glass} group rounded-[25px] p-3 text-left transition hover:-translate-y-1 hover:border-[#64458c] sm:p-4`}>
               <ProjectArt item={item}/>
-              <div className="flex items-center justify-between gap-3 px-2 pt-4 pb-2"><div><div className={`${eyebrow} mb-1 text-[#d3bbff]`}>0{i + 1} / Concept</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-[#d2c7c0]">{item.description}</p></div><span className={`${glass} grid size-11 shrink-0 place-content-center rounded-full group-hover:text-[#d3bbff]`}><Icon name="arrow"/></span></div>
+              <div className="flex items-center justify-between gap-3 px-2 pt-4 pb-2"><div><div className={`${eyebrow} mb-1 text-[#64458c]`}>0{i + 1} / Concept</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-slate-700">{item.description}</p></div><span className={`${glass} grid size-11 shrink-0 place-content-center rounded-full group-hover:text-[#64458c]`}><Icon name="arrow"/></span></div>
             </button>)}
           </div>
         </section>
         <section id="contact" className="scroll-mt-24 py-18 sm:py-24">
           <div className={`${glass} rounded-[30px] p-7 sm:p-12`}>
             <SectionHeading num="04" label="Contact" title="Let’s build something.">I’m interested in creative projects, collaborative builds, and conversations about what comes next.</SectionHeading>
-            <p className="mb-4 text-sm text-[#d2c7c0]">Email, GitHub, and social links haven’t been added yet.</p>
+            <p className="mb-4 text-sm text-slate-700">Email, GitHub, and social links haven’t been added yet.</p>
             <a href="/cv-draft.txt" download className={pill}><Icon name="download" size={17}/> Download CV draft</a>
           </div>
         </section>
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 py-6 text-sm text-[#c9c0bb]"><span>© {new Date().getFullYear()} Orbital Portfolio</span><a href="#home" className={`${pill} gap-2`}>Back to orbit <Icon name="arrow" size={16}/></a></footer>
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/12 py-6 text-sm text-slate-700"><span>© {new Date().getFullYear()} Orbital Portfolio</span><a href="#home" className={`${pill} gap-2`}>Back to orbit <Icon name="arrow" size={16}/></a></footer>
       </div>
     </main>
     <DetailDialog detail={detail} close={() => { setDetail(null); setActive(null) }}/>
