@@ -224,10 +224,11 @@ const TAU = Math.PI * 2
 const compactOrbitWidth = .78
 function position(o: Orbit, t: number) {
   const x = Math.cos(t) * o.radius
-  const y = Math.sin(t) * o.minor
-  const z = Math.sin(t) * o.depth
+  const depth = Math.sin(t)
+  const y = depth * o.minor
+  const z = depth * o.depth
   const p = 940 / (940 - z)
-  return { x: 480 + (x * Math.cos(o.tilt) - y * Math.sin(o.tilt)) * p, y: 174 + .72 * (320 + (x * Math.sin(o.tilt) + y * Math.cos(o.tilt)) * p), p }
+  return { x: 480 + (x * Math.cos(o.tilt) - y * Math.sin(o.tilt)) * p, y: 174 + .72 * (320 + (x * Math.sin(o.tilt) + y * Math.cos(o.tilt)) * p), p, depth }
 }
 function softenEdge(offset: number, room: number) {
   const knee = Math.min(20, room)
@@ -405,9 +406,19 @@ function Tracks({ front, active }: { front: boolean; active: string | null }) {
   </svg>
 }
 
+const orbitBadge = 'absolute top-0 left-0 flex min-h-11 -translate-x-1/2 -translate-y-1/2 items-center rounded-full border border-white/85 bg-[#f4f6ff] bg-[linear-gradient(148deg,#fff,var(--badge-tint))] px-2.5 text-sm leading-none whitespace-nowrap shadow-liquid lg:min-h-14 lg:px-4 dark:border-[#bdcbff]/25 dark:bg-[#151e33] dark:bg-[linear-gradient(148deg,var(--badge-night-tint),#151e33)]'
+
+function OrbitLabel({ item }: { item: Entry }) {
+  return <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+    {item.logo && <SkillLogo name={item.logo} compact/>}
+    {item.title}
+  </span>
+}
+
 function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setDetail: (d: Detail) => void; active: string | null; setActive: (id: string | null) => void }) {
   const scene = useRef<HTMLDivElement>(null)
   const nodes = useRef<(HTMLButtonElement | null)[][]>([[], [], []])
+  const foreground = useRef<(HTMLSpanElement | null)[][]>([[], [], []])
   const elapsed = useRef(0)
   const separation = useRef(new WeakMap<HTMLButtonElement, number>())
   const hover = useRef(false)
@@ -456,7 +467,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         elapsed.current += dt
       }
       last = time
-      const badges: { node: HTMLButtonElement; x: number; y: number; naturalY: number; scale: number; halfWidth: number; halfHeight: number }[] = []
+      const badges: { node: HTMLButtonElement; overlay: HTMLSpanElement | null; depth: number; x: number; y: number; naturalY: number; scale: number; halfWidth: number; halfHeight: number }[] = []
       // Reserve a full-width band above the badges for the portrait's head.
       const safeTop = height * (narrow ? .29 : .33)
       const limitY = (y: number, halfHeight: number) => Math.min(height - halfHeight - 4, Math.max(safeTop + halfHeight + 5, y))
@@ -464,7 +475,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         const node = nodes.current[i][j]
         if (!node || !width || !height) return
         const p = position(o, o.phases[j] + elapsed.current * o.speed)
-        const scale = narrow ? 1 : Math.max(.82, Math.min(1.17, p.p))
+        const scale = narrow ? 1 + .045 * (p.depth + 1) : Math.max(.82, Math.min(1.17, p.p))
         const size = sizes.get(node)
         const halfWidth = (size?.width ?? 112) * scale / 2
         const halfHeight = (size?.height ?? 56) * scale / 2
@@ -472,7 +483,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         const projectedX = (p.x / 960 - .5) * width * (narrow ? compactOrbitWidth : 1)
         const x = width / 2 + softenEdge(projectedX, Math.max(0, width / 2 - inset - halfWidth))
         const y = limitY(p.y * height / 660, halfHeight)
-        badges.push({ node, x, y, naturalY: y, scale, halfWidth, halfHeight })
+        badges.push({ node, overlay: foreground.current[i][j], depth: p.depth, x, y, naturalY: y, scale, halfWidth, halfHeight })
       }))
       // Ease labels apart before they cross; never swap their offsets in a single frame.
       const clearance = narrow ? 88 : 44
@@ -493,13 +504,25 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         })
       }
       const easing = 1 - Math.exp(-dt * 11)
-      badges.forEach(({ node, x, y, naturalY, scale, halfHeight }) => {
+      badges.forEach(({ node, overlay, depth, x, y, naturalY, scale, halfHeight }) => {
         const target = y - naturalY
         const previous = separation.current.get(node) ?? target
         const offset = dt ? previous + (target - previous) * easing : previous
         const safeY = limitY(naturalY + offset, halfHeight)
         separation.current.set(node, safeY - naturalY)
-        node.style.transform = `translate3d(${x.toFixed(2)}px,${safeY.toFixed(2)}px,0) scale(${scale.toFixed(4)})`
+        const transform = `translate3d(${x.toFixed(2)}px,${safeY.toFixed(2)}px,0) scale(${scale.toFixed(4)})`
+        node.style.transform = transform
+        // Ease in a foreground copy at the sides of the ring so the portrait never pops over a badge.
+        const blend = Math.max(0, Math.min(1, (depth + .14) / .28))
+        node.style.setProperty('--badge-layer', blend === 1 ? '30' : '10')
+        if (overlay) {
+          const crossing = blend > 0 && blend < 1
+          overlay.hidden = !crossing
+          if (crossing) {
+            overlay.style.transform = transform
+            overlay.style.opacity = (blend * blend * (3 - 2 * blend)).toFixed(4)
+          }
+        }
       })
       if (!paused) queue()
     }
@@ -517,15 +540,21 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
       {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none object-contain max-lg:h-full dark:drop-shadow-[0_0_14px_#b2c4ff37]"/>}
     </div>
     <Tracks front active={active}/>
-    {orbits.map((o, i) => o.items.map((item, j) => (
-      <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={event => { if (event.pointerType === 'mouse') { hover.current = true; setActive(o.id) } }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hover.current = false; setActive(null) } }} onPointerDown={event => { if (event.pointerType !== 'mouse') touchPress.current = event.pointerId }} onPointerUp={releaseTouch} onPointerCancel={releaseTouch} onLostPointerCapture={releaseTouch} onPointerMove={gloss} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setActive(o.id) }} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className="group pointer-events-auto absolute top-0 left-0 z-30 flex min-h-11 -translate-x-1/2 -translate-y-1/2 touch-manipulation items-center rounded-full border border-white/85 bg-[#f4f6ff] bg-[linear-gradient(148deg,#fff,var(--badge-tint))] px-2.5 text-sm leading-none whitespace-nowrap shadow-liquid will-change-transform transition-shadow duration-300 hover:z-40 hover:shadow-liquid-active focus-visible:z-40 focus-visible:shadow-liquid-active lg:min-h-14 lg:px-4 dark:border-[#bdcbff]/25 dark:bg-[#151e33] dark:bg-[linear-gradient(148deg,var(--badge-night-tint),#151e33)]" style={{ '--badge-tint': `color-mix(in srgb, ${o.color} 16%, #f4f6ff)`, '--badge-night-tint': `color-mix(in srgb, ${o.color} 18%, #19243d)` } as CSSProperties}>
-        <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-          {item.logo && <SkillLogo name={item.logo} compact/>}
-          {item.title}
-        </span>
-        {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 hidden w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible lg:block`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
-      </button>
-    )))}
+    {orbits.map((o, i) => (
+      <div key={o.id} style={{ '--badge-tint': `color-mix(in srgb, ${o.color} 16%, #f4f6ff)`, '--badge-night-tint': `color-mix(in srgb, ${o.color} 18%, #19243d)` } as CSSProperties}>
+        {o.items.map((item, j) => (
+          <div key={item.title}>
+            <button ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={event => { if (event.pointerType === 'mouse') { hover.current = true; setActive(o.id) } }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hover.current = false; setActive(null) } }} onPointerDown={event => { if (event.pointerType !== 'mouse') touchPress.current = event.pointerId }} onPointerUp={releaseTouch} onPointerCancel={releaseTouch} onLostPointerCapture={releaseTouch} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setActive(o.id) }} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${orbitBadge} group pointer-events-auto z-(--badge-layer) touch-manipulation will-change-transform transition-shadow duration-300 hover:shadow-liquid-active focus-visible:z-40 focus-visible:shadow-liquid-active`}>
+              <OrbitLabel item={item}/>
+              {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 hidden w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible lg:block`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
+            </button>
+            <span ref={node => { foreground.current[i][j] = node }} hidden aria-hidden="true" className={`${orbitBadge} pointer-events-none z-30` }>
+              <OrbitLabel item={item}/>
+            </span>
+          </div>
+        ))}
+      </div>
+    ))}
   </div>
 }
 
