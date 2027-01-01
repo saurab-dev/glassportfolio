@@ -15,8 +15,7 @@ const skills: Entry[] = [
   { title: 'JavaScript', mark: 'JS', description: 'The language I use to turn static ideas into working interactions, prototypes, and web experiences.' },
 ]
 const hackathons: Entry[] = [
-  { title: 'Hackathon Name', mark: '01', description: 'A space for the problem the team tackled, the project we shipped, and what I contributed under the clock.', stack: ['Year TBD', 'Achievement TBD', 'Role TBD'] },
-  { title: 'Project Name', mark: '02', description: 'A space for the demo, technologies used, and lessons from building with a team.', stack: ['Year TBD', 'Team TBD', 'Technologies TBD'] },
+  { title: 'Controversial Coders', description: 'I took part in the hackathon as a member of Controversial Coders, a team of four.', stack: ['4 team members'] },
 ]
 const projects: Entry[] = [
   { title: 'SCAMTRACE', mark: 'ST', description: 'A concept for making suspicious messages easier to assess and report.', stack: ['React', 'FastAPI', 'Python'] },
@@ -281,7 +280,7 @@ export default function App() {
           </div>
         </section>
         <section id="hackathons" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <SectionHeading num="02" label="Hackathons" title="Building against the clock.">A timeline for team projects, milestones, and lessons learned. The entries below are placeholders.</SectionHeading>
+          <SectionHeading num="02" label="Hackathons" title="Building against the clock."/>
           <ol className="space-y-4 border-l border-[#96522150] pl-5 sm:pl-8">
             {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#965221] shadow-[0_0_12px_#96522150] sm:-left-[37px]"/><button onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} block w-full rounded-2xl p-4 text-left transition hover:border-[#965221] sm:p-5`}><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-slate-700">{item.stack?.join(' · ')}</span></button></li>)}
           </ol>
