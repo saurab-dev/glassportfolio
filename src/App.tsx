@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
 type Certificate = { src: string; label: string }
@@ -71,36 +71,42 @@ function gloss(event: ReactPointerEvent<HTMLElement>) {
 function BackgroundMusic() {
   const audio = useRef<HTMLAudioElement>(null)
   const control = useRef<HTMLButtonElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [waitingForGesture, setWaitingForGesture] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const playbackRequest = useRef(0)
+  const [status, setStatus] = useState<'starting' | 'playing' | 'paused' | 'blocked' | 'failed'>('starting')
+  const playing = status === 'playing'
+  const busy = status === 'starting'
 
-  useEffect(() => {
+  const start = useCallback(async () => {
     const track = audio.current
     if (!track) return
-    let mounted = true
-    void track.play().catch((error: DOMException) => {
-      if (!mounted || error.name === 'AbortError') return
-      if (error.name === 'NotAllowedError') setWaitingForGesture(true)
-      else setFailed(true)
-    })
-    return () => {
-      mounted = false
-      track.pause()
+    const request = ++playbackRequest.current
+    setStatus('starting')
+    try {
+      if (track.error) track.load()
+      await track.play()
+      if (playbackRequest.current === request) setStatus(track.paused ? 'paused' : 'playing')
+    } catch (error) {
+      if (playbackRequest.current !== request) return
+      const name = error instanceof DOMException ? error.name : ''
+      setStatus(name === 'NotAllowedError' ? 'blocked' : name === 'AbortError' ? 'paused' : 'failed')
     }
   }, [])
 
   useEffect(() => {
-    if (!waitingForGesture) return
+    const track = audio.current
+    void start()
+    return () => {
+      playbackRequest.current++
+      track?.pause()
+    }
+  }, [start])
+
+  useEffect(() => {
+    if (status !== 'blocked') return
     function startAfterGesture(event: Event) {
       if (!event.isTrusted || (event.target instanceof Node && control.current?.contains(event.target))) return
       if (event instanceof KeyboardEvent && (event.key === 'Tab' || event.key === 'Escape' || event.ctrlKey || event.metaKey || event.altKey)) return
-      setWaitingForGesture(false)
-      void audio.current?.play().catch((error: DOMException) => {
-        if (error.name === 'NotAllowedError') setWaitingForGesture(true)
-        else if (error.name !== 'AbortError') setFailed(true)
-      })
+      void start()
     }
     document.addEventListener('click', startAfterGesture, true)
     document.addEventListener('keydown', startAfterGesture, true)
@@ -108,38 +114,25 @@ function BackgroundMusic() {
       document.removeEventListener('click', startAfterGesture, true)
       document.removeEventListener('keydown', startAfterGesture, true)
     }
-  }, [waitingForGesture])
+  }, [status, start])
 
-  async function toggle() {
-    const track = audio.current
-    if (!track || busy) return
-    setWaitingForGesture(false)
-    setFailed(false)
-    if (!track.paused) {
-      track.pause()
-      return
-    }
-    setBusy(true)
-    try {
-      if (track.error) track.load()
-      await track.play()
-    } catch {
-      if (audio.current === track) setFailed(true)
-    } finally {
-      if (audio.current === track) setBusy(false)
-    }
+  function toggle() {
+    if (!playing) { void start(); return }
+    playbackRequest.current++
+    audio.current?.pause()
+    setStatus('paused')
   }
 
   return <div className="relative">
-    <audio ref={audio} src={`${import.meta.env.BASE_URL}audio/guess-whos-back-shadys-back.mp3`} preload="none" loop onPlaying={() => { setPlaying(true); setWaitingForGesture(false); setFailed(false) }} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setFailed(true) }}/>
-    <button ref={control} type="button" aria-label="Background music" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} disabled={busy} className={`${pill} gap-2 px-3.5 text-muted aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa] dark:aria-pressed:[--glass-night-tint:#2d5d6d80]`}>
+    <audio ref={audio} src={`${import.meta.env.BASE_URL}audio/guess-whos-back-shadys-back.mp3`} preload="none" loop onPlaying={() => { if (!audio.current?.paused) setStatus('playing') }} onPause={() => { if (audio.current?.paused) setStatus(previous => previous === 'playing' ? 'paused' : previous) }} onError={() => { if (audio.current?.error) setStatus('failed') }}/>
+    <button ref={control} type="button" aria-label="Background music" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} className={`${pill} gap-2 px-3.5 text-muted aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa] dark:aria-pressed:[--glass-night-tint:#2d5d6d80]`}>
       <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 8h3l3-3v10l-3-3H3z"/>
         {playing ? <path d="M12 7a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/> : <path d="m12 8 4 4m0-4-4 4"/>}
       </svg>
-      <span className="max-[370px]:sr-only">{playing ? 'Sound on' : busy ? 'Starting' : waitingForGesture ? 'Play sound' : 'Sound off'}</span>
+      <span className="max-[370px]:sr-only">{playing ? 'Sound on' : busy ? 'Starting' : status === 'paused' ? 'Sound off' : 'Play sound'}</span>
     </button>
-    {failed && <p role="status" className={`${glass} absolute top-full right-0 mt-2 w-max max-w-[75vw] rounded-xl px-3 py-2 text-sm text-ink`}>Sound couldn’t start. Try again.</p>}
+    {status === 'failed' && <p role="status" className={`${glass} absolute top-full right-0 mt-2 w-max max-w-[75vw] rounded-xl px-3 py-2 text-sm text-ink`}>Sound couldn’t start. Try again.</p>}
   </div>
 }
 
