@@ -230,7 +230,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     let last = 0
     const tick = (time: number) => {
       if (!motion.matches && !compact.matches && !paused && !hover.current && !scene.current?.contains(document.activeElement)) {
-        elapsed.current += last ? Math.min(time - last, 40) / 1000 : 0
+        elapsed.current = Math.min(4.8, elapsed.current + (last ? Math.min(time - last, 40) / 1000 : 0))
       }
       last = time
       orbits.forEach((o, i) => o.items.forEach((_, j) => {
@@ -243,7 +243,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         node.style.setProperty('--node-scale', String(Math.max(.82, Math.min(1.17, p.p))))
         node.style.setProperty('--node-opacity', p.z < 0 ? '.86' : '1')
       }))
-      frame = requestAnimationFrame(tick)
+      if (elapsed.current < 4.8 && !paused) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
@@ -411,11 +411,16 @@ export default function App() {
   const [detail, setDetail] = useState<Detail | null>(null)
   const [certificates, setCertificates] = useState<Record<string, File | null>>({})
   const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [reduced, setReduced] = useState(paused)
   const stage = useRef<HTMLElement>(null)
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const change = () => { setReduced(query.matches); setPaused(query.matches) }
+    const change = () => {
+      setPaused(query.matches)
+      if (query.matches) {
+        stage.current?.style.setProperty('--px', '0px')
+        stage.current?.style.setProperty('--py', '0px')
+      }
+    }
     query.addEventListener('change', change)
     const update = () => {
       const target = window.innerHeight * .37
@@ -453,13 +458,12 @@ export default function App() {
         <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <Starfield/>
         <div className="relative mt-[108px] aspect-[960/660] min-h-[240px] flex-1 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
-          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 bg-[linear-gradient(165deg,#cfc8d7,#e7dfe2)] bg-clip-text text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-transparent select-none">SAURAB</div>
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-black select-none">SAURAB</div>
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
         <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-center gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:justify-between">
-          <span className="hidden items-center gap-2.5 font-mono text-xs tracking-[.13em] text-slate-700 lg:flex">ORBITAL SYSTEM <span className="text-[#84451e]">/ 01</span></span>
+          <span className="hidden font-mono text-xs tracking-[.13em] text-slate-700 lg:block">ORBITAL SYSTEM</span>
           <a href="#about" className={`${eyebrow} inline-flex min-h-11 items-center text-slate-700 hover:text-[#84451e] lg:absolute lg:left-1/2 lg:-translate-x-1/2`}>Scroll to explore</a>
-          <button type="button" disabled={reduced} aria-pressed={paused} onClick={() => { if (stage.current) { stage.current.style.setProperty('--px', '0px'); stage.current.style.setProperty('--py', '0px') }; setPaused(v => !v) }} className={`${pill} !px-3 disabled:cursor-default max-lg:hidden`}>{reduced ? 'Reduced motion' : paused ? 'Resume motion' : 'Pause motion'}</button>
         </div>
       </section>
       <div className="mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-[4.15vw]">
