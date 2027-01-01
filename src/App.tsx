@@ -493,8 +493,9 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     <div className="absolute inset-[4%_3%_2%] bg-[radial-gradient(ellipse_at_43%_43%,#bbdce44f,transparent_50%),radial-gradient(ellipse_at_57%_58%,#cab9e458,transparent_53%),radial-gradient(ellipse_at_50%_69%,#f3d4ab4f,transparent_50%)] dark:bg-[radial-gradient(ellipse_at_43%_43%,#568dc543,transparent_50%),radial-gradient(ellipse_at_57%_58%,#8867c850,transparent_53%),radial-gradient(ellipse_at_50%_69%,#cc94713a,transparent_50%)]"/>
     <Tracks front={false} active={active}/>
     <SwarmIntro paused={paused}/>
+    {!portraitFailed && <div aria-hidden="true" className="pointer-events-none absolute top-[40%] left-[48%] z-[9] h-[64%] w-[clamp(230px,50vw,560px)] -translate-1/2 bg-[radial-gradient(ellipse_at_center,#ffffffcc_0%,#ffffff6b_27%,#ffffff1f_48%,transparent_70%)] lg:top-[34%] dark:bg-[radial-gradient(ellipse_at_center,#fff9_0%,#f0f5ff40_32%,#ddeaff14_52%,transparent_72%)]"/>}
     <div className="absolute left-1/2 top-[44%] z-20 h-[58%] w-[min(53%,320px)] -translate-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:top-[9%] lg:h-[80%] lg:w-[32%] lg:translate-y-0">
-      {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none object-contain max-lg:h-full dark:drop-shadow-[0_0_14px_#b2c4ff37]"/>}
+      {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none object-contain drop-shadow-[0_0_6px_#ffffffa6] max-lg:h-full dark:drop-shadow-[0_0_10px_#f6f9ff9c]"/>}
     </div>
     <Tracks front active={active}/>
     {orbits.map((o, i) => (
