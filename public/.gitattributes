@@ -1,2 +1,7 @@
 # AgentPlat packages this default favicon directly from source without LFS hydration.
 favicon.png -filter -diff -merge -text
+
+# Serve these small portfolio assets from plain Git checkouts (including Vercel).
+portrait.webp -filter -diff -merge -text
+certificates/*.webp -filter -diff -merge -text
+audio/guess-whos-back-shadys-back.mp3 -filter -diff -merge -text
