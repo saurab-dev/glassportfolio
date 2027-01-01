@@ -256,7 +256,6 @@ export default function App() {
           <p className="mt-5 max-w-[285px] text-[15px] leading-relaxed text-slate-700 sm:text-base">I build at the intersection of code, AI, and interactive design.</p>
           <div className="mt-7 flex flex-wrap items-center gap-2.5">
             <a href="#projects" className={`${pill} pointer-events-auto border-[#965221]/30 text-[#84451e]`}>Explore My Work</a>
-            <a href="/cv-draft.txt" download className={`${pill} pointer-events-auto`} aria-label="Download draft CV">CV</a>
           </div>
         </div>
         <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-between gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0">
@@ -299,7 +298,6 @@ export default function App() {
             <SectionHeading num="04" label="Contact" title="Saurab Bhagat">I’m interested in creative projects, collaborative builds, and conversations about what comes next.</SectionHeading>
             <div className="flex flex-wrap gap-3">
               {socialLinks.map(({ name, href }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className={pill}>{name}</a>)}
-              <a href="/cv-draft.txt" download className={pill}>Download CV draft</a>
             </div>
           </div>
         </section>
