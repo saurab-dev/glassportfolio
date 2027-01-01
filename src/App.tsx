@@ -14,7 +14,7 @@ const hackathons: Entry[] = [
   { title: 'Controversial Coders', description: 'I took part in the hackathon as a member of Controversial Coders, a team of four.', stack: ['4 team members'] },
 ]
 const projects: Entry[] = [
-  { title: 'SCAMTRACE', mark: 'ST', description: 'A concept for making suspicious messages easier to assess and report.', stack: ['React', 'FastAPI', 'Python'] },
+  { title: 'Lekha', mark: 'LK', description: 'A concept for making suspicious messages easier to assess and report.', stack: ['React', 'FastAPI', 'Python'] },
   { title: 'MediGuard', mark: 'MG', description: 'A concept for organizing personal health information in one clear interface.', stack: ['TypeScript', 'React', 'Python'] },
   { title: 'HackathonSOS', mark: 'SOS', description: 'A concept for helping hackathon teams coordinate work and get unstuck when time is short.', stack: ['React', 'TypeScript', 'CSS'] },
   { title: 'Life Map AI', mark: 'LM', description: 'A concept for mapping goals, milestones, and next steps with AI assistance.', stack: ['React', 'Python', 'AI'] },
