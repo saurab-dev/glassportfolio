@@ -221,6 +221,7 @@ function GlassAtmosphere({ hero = false }: { hero?: boolean }) {
 type Orbit = (typeof orbits)[number]
 type Detail = { item: Entry; orbit: Orbit }
 const TAU = Math.PI * 2
+const compactOrbitWidth = .78
 function position(o: Orbit, t: number) {
   const x = Math.cos(t) * o.radius
   const y = Math.sin(t) * o.minor
@@ -367,7 +368,7 @@ function SwarmIntro({ paused }: { paused: boolean }) {
 }
 
 function Tracks({ front, active }: { front: boolean; active: string | null }) {
-  return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible max-lg:scale-[.82] ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
+  return <svg aria-hidden="true" viewBox="0 0 960 660" preserveAspectRatio="none" className={`pointer-events-none absolute inset-0 h-full w-full scale-x-(--orbit-width) overflow-visible ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
     <defs>
       {orbits.map(o => <linearGradient key={o.id} id={`beam-${o.id}-${front}`} x1="0%" y1="0%" x2="100%" y2="90%">
         <stop stopColor={o.color} stopOpacity=".34"/><stop offset=".2" stopColor="#fff" stopOpacity=".96"/><stop offset=".36" stopColor={o.color} stopOpacity=".56"/><stop offset=".65" stopColor="#fff" stopOpacity=".98"/><stop offset=".86" stopColor={o.color} stopOpacity=".65"/><stop offset="1" stopColor={o.color} stopOpacity=".36"/>
@@ -402,6 +403,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
   const nodes = useRef<(HTMLButtonElement | null)[][]>([[], [], []])
   const elapsed = useRef(0)
   const hover = useRef(false)
+  const touchPress = useRef<number | null>(null)
   const [portraitFailed, setPortraitFailed] = useState(false)
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -411,82 +413,105 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     let width = 0
     let height = 0
     let edge = 0
-    const widths = new Map<HTMLButtonElement, number>()
+    let visible = true
+    const sizes = new Map<HTMLButtonElement, { width: number; height: number }>()
     const measure = () => {
       const area = scene.current
       if (!area) return
       width = area.clientWidth
       height = area.clientHeight
       edge = Math.max(0, ((area.closest('section')?.clientWidth ?? width) - width) / 2 - 22)
-      nodes.current.flat().forEach(node => { if (node) widths.set(node, node.offsetWidth) })
+      nodes.current.flat().forEach(node => {
+        if (node) sizes.set(node, { width: node.offsetWidth, height: node.offsetHeight })
+      })
     }
     const resize = new ResizeObserver(() => {
       measure()
-      if (paused) {
-        cancelAnimationFrame(frame)
-        frame = requestAnimationFrame(tick)
-      }
+      queue()
+    })
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) queue()
     })
     if (scene.current) resize.observe(scene.current)
+    if (scene.current) visibility.observe(scene.current)
     nodes.current.flat().forEach(node => { if (node) resize.observe(node) })
     measure()
+    function queue() { if (!frame && visible) frame = requestAnimationFrame(tick) }
     const tick = (time: number) => {
-      if (!motion.matches && !compact.matches && !paused && !hover.current && !scene.current?.contains(document.activeElement)) {
+      frame = 0
+      if (!visible) { last = 0; return }
+      const narrow = compact.matches
+      const focused = document.activeElement
+      if (!motion.matches && !paused && !hover.current && touchPress.current === null && !(scene.current?.contains(focused) && focused?.matches(':focus-visible'))) {
         elapsed.current += last ? Math.min(time - last, 40) / 1000 : 0
       }
       last = time
-      const badges: { node: HTMLButtonElement; x: number; y: number; naturalY: number; z: number; scale: number; halfWidth: number }[] = []
+      const badges: { node: HTMLButtonElement; x: number; y: number; naturalY: number; z: number; scale: number; halfWidth: number; halfHeight: number }[] = []
       orbits.forEach((o, i) => o.items.forEach((_, j) => {
         const node = nodes.current[i][j]
-        if (!node || !width || !height || compact.matches) return
+        if (!node || !width || !height) return
         const p = position(o, o.phases[j] + elapsed.current * o.speed)
-        const scale = Math.max(.82, Math.min(1.17, p.p))
-        const halfWidth = (widths.get(node) ?? 112) * scale / 2
-        const x = Math.min(width + edge - halfWidth, Math.max(halfWidth - edge, p.x * width / 960))
+        const scale = narrow ? 1 : Math.max(.82, Math.min(1.17, p.p))
+        const size = sizes.get(node)
+        const halfWidth = (size?.width ?? 112) * scale / 2
+        const halfHeight = narrow ? (size?.height ?? 44) / 2 : 26 * scale
+        const inset = narrow ? 8 : -edge
+        const projectedX = (.5 + (p.x / 960 - .5) * (narrow ? compactOrbitWidth : 1)) * width
+        const x = Math.min(width - inset - halfWidth, Math.max(halfWidth + inset, projectedX))
         const y = p.y * height / 660
-        badges.push({ node, x, y, naturalY: y, z: p.z, scale, halfWidth })
+        badges.push({ node, x, y, naturalY: y, z: p.z, scale, halfWidth, halfHeight })
       }))
       // Give crossing labels a little vertical clearance without changing their orbital phase.
-      for (let pass = 0; pass < 3; pass++) {
+      const clearance = narrow ? 72 : 32
+      const limitY = (y: number, naturalY: number, halfHeight: number) => {
+        const top = narrow ? halfHeight + 4 : -Infinity
+        const bottom = narrow ? height - halfHeight - 4 : Infinity
+        return Math.min(bottom, naturalY + clearance, Math.max(top, naturalY - clearance, y))
+      }
+      for (let pass = 0; pass < (narrow ? 7 : 3); pass++) {
         badges.forEach((a, i) => {
           for (let j = i + 1; j < badges.length; j++) {
             const b = badges[j]
             if (Math.abs(a.x - b.x) > a.halfWidth + b.halfWidth + 5) continue
-            const overlap = 26 * (a.scale + b.scale) + 6 - Math.abs(a.y - b.y)
+            const overlap = a.halfHeight + b.halfHeight + 6 - Math.abs(a.y - b.y)
             if (overlap <= 0) continue
             const push = overlap / 2 * (a.naturalY <= b.naturalY ? 1 : -1)
-            a.y = Math.min(a.naturalY + 32, Math.max(a.naturalY - 32, a.y - push))
-            b.y = Math.min(b.naturalY + 32, Math.max(b.naturalY - 32, b.y + push))
+            a.y = limitY(a.y - push, a.naturalY, a.halfHeight)
+            b.y = limitY(b.y + push, b.naturalY, b.halfHeight)
           }
         })
       }
       badges.forEach(({ node, x, y, z, scale }) => {
         node.style.left = `${x}px`
         node.style.top = `${y}px`
-        node.style.zIndex = String(z >= 0 ? 26 + Math.round(z / 32) : 2 + Math.round((z + 188) / 36))
+        node.style.setProperty('--node-layer', String(narrow ? 26 + Math.round((z + 188) / 32) : z >= 0 ? 26 + Math.round(z / 32) : 2 + Math.round((z + 188) / 36)))
         node.style.setProperty('--node-scale', String(scale))
       })
-      if (!paused) frame = requestAnimationFrame(tick)
+      if (!paused) queue()
     }
-    frame = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(frame); resize.disconnect() }
+    queue()
+    return () => { cancelAnimationFrame(frame); resize.disconnect(); visibility.disconnect() }
   }, [paused])
-  return <div ref={scene} className="pointer-events-none absolute left-1/2 top-1/2 aspect-[960/660] w-[min(102%,1040px)] -translate-1/2 lg:w-[min(73.7vw,1090px)]">
+  function releaseTouch(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (touchPress.current === event.pointerId) touchPress.current = null
+  }
+  return <div ref={scene} className="pointer-events-none relative h-[clamp(550px,76svh,660px)] w-full [--orbit-width:var(--compact-orbit-width)] lg:absolute lg:left-1/2 lg:top-1/2 lg:aspect-[960/660] lg:h-auto lg:w-[min(73.7vw,1090px)] lg:-translate-1/2 lg:[--orbit-width:1]" style={{ '--compact-orbit-width': compactOrbitWidth } as CSSProperties}>
     <div className="absolute inset-[4%_3%_2%] bg-[radial-gradient(ellipse_at_43%_43%,#bbdce44f,transparent_50%),radial-gradient(ellipse_at_57%_58%,#cab9e458,transparent_53%),radial-gradient(ellipse_at_50%_69%,#f3d4ab4f,transparent_50%)] dark:bg-[radial-gradient(ellipse_at_43%_43%,#568dc543,transparent_50%),radial-gradient(ellipse_at_57%_58%,#8867c850,transparent_53%),radial-gradient(ellipse_at_50%_69%,#cc94713a,transparent_50%)]"/>
     <Tracks front={false} active={active}/>
     <SwarmIntro paused={paused}/>
-    <div className="absolute left-1/2 top-[9%] z-20 h-[80%] w-[34%] -translate-x-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:w-[32%]">
-      {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none dark:drop-shadow-[0_0_14px_#b2c4ff37]"/>}
+    <div className="absolute left-1/2 top-[49%] z-20 h-[58%] w-[min(53%,320px)] -translate-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:top-[9%] lg:h-[80%] lg:w-[32%] lg:translate-y-0">
+      {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none object-contain max-lg:h-full dark:drop-shadow-[0_0_14px_#b2c4ff37]"/>}
     </div>
     <Tracks front active={active}/>
     {orbits.map((o, i) => o.items.map((item, j) => {
       const p = position(o, o.phases[j])
-      return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={() => { hover.current = true; setActive(o.id) }} onPointerLeave={() => { hover.current = false; setActive(null) }} onPointerMove={gloss} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute hidden min-h-14 -translate-x-1/2 -translate-y-1/2 items-center whitespace-nowrap rounded-full px-4 text-sm leading-none transition-[box-shadow] duration-300 hover:shadow-liquid-active focus-visible:shadow-liquid-active lg:flex`} style={{ '--accent': o.color, '--glass-tint': 'color-mix(in srgb, var(--accent) 14%, #f6f8ff85)', '--glass-night-tint': 'color-mix(in srgb, var(--accent) 19%, #1b2343a0)', left: `${p.x / 9.6}%`, top: `${p.y / 6.6}%`, marginLeft: 'var(--px, 0px)', marginTop: 'var(--py, 0px)', scale: 'var(--node-scale, 1)' } as CSSProperties}>
+      return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={event => { if (event.pointerType === 'mouse') { hover.current = true; setActive(o.id) } }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hover.current = false; setActive(null) } }} onPointerDown={event => { if (event.pointerType !== 'mouse') touchPress.current = event.pointerId }} onPointerUp={releaseTouch} onPointerCancel={releaseTouch} onLostPointerCapture={releaseTouch} onPointerMove={gloss} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setActive(o.id) }} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute z-(--node-layer) flex min-h-11 -translate-x-1/2 -translate-y-1/2 touch-manipulation items-center whitespace-nowrap rounded-full px-2.5 text-sm leading-none transition-[box-shadow] duration-300 hover:shadow-liquid-active focus-visible:z-40 focus-visible:shadow-liquid-active lg:min-h-14 lg:px-4`} style={{ '--accent': o.color, '--glass-tint': 'color-mix(in srgb, var(--accent) 14%, #f6f8ff85)', '--glass-night-tint': 'color-mix(in srgb, var(--accent) 19%, #1b2343a0)', left: `calc(50% + ${p.x / 9.6 - 50}% * var(--orbit-width))`, top: `${p.y / 6.6}%`, marginLeft: 'var(--px, 0px)', marginTop: 'var(--py, 0px)', scale: 'var(--node-scale, 1)' } as CSSProperties}>
         <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
           {item.logo && <SkillLogo name={item.logo} compact/>}
           {item.title}
         </span>
-        {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
+        {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 hidden w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible lg:block`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
       </button>
     }))}
   </div>
@@ -685,7 +710,7 @@ export default function App() {
     return () => { query.removeEventListener('change', change); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
   }, [])
   function parallax(event: ReactPointerEvent<HTMLElement>) {
-    if (paused || event.pointerType !== 'mouse') return
+    if (paused || event.pointerType !== 'mouse' || !window.matchMedia('(min-width: 64rem)').matches) return
     const el = event.currentTarget
     const r = el.getBoundingClientRect()
     el.style.setProperty('--px', `${((event.clientX - r.left) / r.width - .5) * 17}px`)
@@ -707,11 +732,11 @@ export default function App() {
         <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <GlassAtmosphere hero/>
         <Starfield/>
-        <div className="relative mt-[108px] aspect-[960/660] min-h-[240px] flex-1 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
+        <div className="relative mt-[108px] flex-1 lg:absolute lg:inset-0 lg:mt-0">
           <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-black select-none dark:text-[#909ec3]">SAURAB</div>
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
-        <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-center gap-3 border-t border-divider sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:justify-between">
+        <div className="relative z-[36] mx-6 flex min-h-[65px] items-center justify-center gap-3 border-t border-divider sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:mt-8 lg:justify-between">
           <span className="hidden font-mono text-xs tracking-[.13em] text-muted lg:block">ORBITAL SYSTEM</span>
           <a href="#about" className={`${pill} ${eyebrow} text-muted lg:absolute lg:left-1/2 lg:-translate-x-1/2`}>Scroll to explore</a>
         </div>
