@@ -66,6 +66,126 @@ function Starfield() {
     {[[307, 232], [1005, 155], [1143, 611], [605, 673], [833, 109], [478, 399], [1290, 235]].map(([x, y], i) => <path key={i} d={`M${x - 5} ${y}h10m-5-5v10`} stroke="#a78568" strokeWidth=".7" opacity=".55"/>)}
   </svg>
 }
+
+const swarmColors = ['#96654a', '#598c9e', '#8476a5', '#b59877']
+function swarmSeed(i: number, salt: number) {
+  const value = Math.sin(i * 78.233 + salt * 39.425) * 43758.5453
+  return value - Math.floor(value)
+}
+const swarmParticles = Array.from({ length: 228 }, (_, i) => ({
+  angle: swarmSeed(i, 1) * TAU,
+  lane: swarmSeed(i, 2),
+  spread: swarmSeed(i, 3),
+  speed: swarmSeed(i, 4),
+  size: swarmSeed(i, 5),
+  color: swarmColors[i % swarmColors.length],
+}))
+
+function SwarmIntro({ paused }: { paused: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const elapsed = useRef(0)
+  useEffect(() => {
+    const element = canvas.current
+    const context = element?.getContext('2d')
+    const hero = element?.closest('section')
+    if (!element || !context || !hero) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const introDuration = 2500
+    let width = 0, height = 0, last = 0, frame = 0, visible = true
+    let cursor: { x: number; y: number } | null = null
+    let influence = 0, pointerX = 0, pointerY = 0
+
+    function draw(now: number) {
+      frame = 0
+      if (!context || !width || !height) return
+      const moving = !paused && !motion.matches
+      const dt = last ? Math.min(50, now - last) : 16
+      last = now
+      if (moving) elapsed.current = Math.min(introDuration, elapsed.current + dt)
+      const progress = motion.matches ? 1 : elapsed.current / introDuration
+      const gather = (1 - progress) ** 3
+      const scale = width / 960
+      context.clearRect(0, 0, width, height)
+      if (moving && cursor) {
+        const mix = 1 - Math.exp(-dt / 80)
+        if (influence < .002) { pointerX = cursor.x; pointerY = cursor.y }
+        pointerX += (cursor.x - pointerX) * mix
+        pointerY += (cursor.y - pointerY) * mix
+        influence += (1 - influence) * mix
+      } else {
+        influence = moving ? influence * Math.exp(-dt / 100) : 0
+      }
+      const count = width < 520 ? 128 : swarmParticles.length
+      for (let i = 0; i < count; i++) {
+        const p = swarmParticles[i]
+        const angle = p.angle + gather * (1.1 + p.speed * 2.5) * (p.lane > .47 ? 1 : -1)
+        const ring = (148 + 192 * p.lane + gather * (55 + p.spread * 155)) * scale
+        let x = width / 2 + Math.cos(angle) * ring
+        let y = height * .48 + (Math.sin(angle) * ring * .56 + Math.cos(angle) * ring * (.22 - p.lane * .4))
+        const dx = x - pointerX, dy = y - pointerY
+        const radius = 146 * scale + 22
+        const pull = Math.max(0, 1 - Math.hypot(dx, dy) / radius) ** 2 * influence
+        x += (dy * .50 + dx * .72) * pull
+        y += (-dx * .50 + dy * .72) * pull
+        const size = (.65 + p.size ** 3 * 1.65) * Math.max(.72, scale)
+        context.globalAlpha = (.19 + p.size * .52) * (.68 + gather * .32 + pull * .5)
+        context.fillStyle = p.color
+        context.beginPath()
+        context.arc(x, y, size, 0, TAU)
+        context.fill()
+        if (i % 7 === 0 && gather > .035) {
+          context.globalAlpha *= .56
+          context.strokeStyle = p.color
+          context.lineWidth = size
+          context.beginPath()
+          context.moveTo(x, y)
+          context.lineTo(x + Math.sin(angle) * gather * 23 * scale, y - Math.cos(angle) * gather * 12 * scale)
+          context.stroke()
+        }
+      }
+      context.globalAlpha = 1
+      if (moving && visible && (progress < 1 || influence > .002 && (!cursor || Math.hypot(cursor.x - pointerX, cursor.y - pointerY) > .1 || influence < .998))) queue()
+      else last = 0
+    }
+    function queue() { if (!frame) frame = requestAnimationFrame(draw) }
+    function resize() {
+      if (!element || !context) return
+      const rect = element.getBoundingClientRect()
+      const ratio = Math.min(2, window.devicePixelRatio || 1)
+      width = rect.width
+      height = rect.height
+      element.width = Math.round(width * ratio)
+      element.height = Math.round(height * ratio)
+      context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      queue()
+    }
+    function track(event: PointerEvent) {
+      if (!element || event.pointerType !== 'mouse' || paused || motion.matches) return
+      const rect = element.getBoundingClientRect()
+      cursor = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      queue()
+    }
+    function reset() { cursor = null; queue() }
+    const sizeObserver = new ResizeObserver(resize)
+    const visibilityObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) queue() })
+    sizeObserver.observe(element)
+    visibilityObserver.observe(element)
+    hero.addEventListener('pointermove', track)
+    hero.addEventListener('pointerleave', reset)
+    motion.addEventListener('change', reset)
+    resize()
+    return () => {
+      cancelAnimationFrame(frame)
+      sizeObserver.disconnect()
+      visibilityObserver.disconnect()
+      hero.removeEventListener('pointermove', track)
+      hero.removeEventListener('pointerleave', reset)
+      motion.removeEventListener('change', reset)
+    }
+  }, [paused])
+  return <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] h-full w-full"/>
+}
+
 function Tracks({ front, active }: { front: boolean; active: string | null }) {
   return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
     <defs>
@@ -130,6 +250,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
   return <div ref={scene} className="pointer-events-none absolute left-1/2 top-1/2 aspect-[960/660] w-[min(102%,1040px)] -translate-1/2 lg:w-[min(73.7vw,1090px)]">
     <div className="absolute inset-[8%_17%_7%] bg-[radial-gradient(ellipse_at_50%_48%,#e3e9f375,transparent_67%)]"/>
     <Tracks front={false} active={active}/>
+    <SwarmIntro paused={paused}/>
     <div className="absolute left-1/2 top-[9%] z-20 h-[80%] w-[34%] -translate-x-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:w-[32%]">
       {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-slate-700`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none"/>}
     </div>
