@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
 type Certificate = { src: string; label: string }
-type Entry = { title: string; mark?: string; description: string; stack?: string[]; github?: string; demo?: string; projectLabel?: string; certificate?: Certificate }
+type SkillLogoName = 'html5' | 'css3' | 'figma' | 'canva' | 'photoshop'
+type Entry = { title: string; logo?: SkillLogoName; mark?: string; description: string; stack?: string[]; github?: string; demo?: string; projectLabel?: string; certificate?: Certificate }
 const skills: Entry[] = [
-  { title: 'HTML', description: 'I use HTML to give web pages a clear structure.' },
-  { title: 'CSS', description: 'I use CSS to style pages and adapt layouts to different screen sizes.' },
+  { title: 'HTML', logo: 'html5', description: 'I use HTML to give web pages a clear structure.' },
+  { title: 'CSS', logo: 'css3', description: 'I use CSS to style pages and adapt layouts to different screen sizes.' },
   { title: 'JavaScript', description: 'I use JavaScript to add interactivity to web pages.' },
-  { title: 'Figma', description: 'I use Figma to sketch layouts and prototype interfaces.' },
-  { title: 'Canva', description: 'I use Canva to put together graphics and visual layouts.' },
-  { title: 'Photoshop', description: 'I use Photoshop to edit photos and prepare images for designs.' },
+  { title: 'Figma', logo: 'figma', description: 'I use Figma to sketch layouts and prototype interfaces.' },
+  { title: 'Canva', logo: 'canva', description: 'I use Canva to put together graphics and visual layouts.' },
+  { title: 'Photoshop', logo: 'photoshop', description: 'I use Photoshop to edit photos and prepare images for designs.' },
 ]
 const hackathons: Entry[] = [
   { title: 'Cyber Utsab', description: 'I worked on MediGuard at Cyber Utsab.', stack: ['MediGuard'], certificate: { src: '/certificates/cyber-utsab.webp', label: 'Certificate of participation' } },
@@ -481,11 +482,21 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     {orbits.map((o, i) => o.items.map((item, j) => {
       const p = position(o, o.phases[j])
       return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={() => { hover.current = true; setActive(o.id) }} onPointerLeave={() => { hover.current = false; setActive(null) }} onPointerMove={gloss} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute hidden min-h-14 -translate-x-1/2 -translate-y-1/2 items-center whitespace-nowrap rounded-full px-4 text-sm leading-none transition-[box-shadow] duration-300 hover:shadow-liquid-active focus-visible:shadow-liquid-active lg:flex`} style={{ '--accent': o.color, '--glass-tint': 'color-mix(in srgb, var(--accent) 14%, #f6f8ff85)', '--glass-night-tint': 'color-mix(in srgb, var(--accent) 19%, #1b2343a0)', left: `${p.x / 9.6}%`, top: `${p.y / 6.6}%`, marginLeft: 'var(--px, 0px)', marginTop: 'var(--py, 0px)', scale: 'var(--node-scale, 1)' } as CSSProperties}>
-        <span className="font-semibold text-ink">{item.title}</span>
+        <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+          {item.logo && <SkillLogo name={item.logo} compact/>}
+          {item.title}
+        </span>
         {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
       </button>
     }))}
   </div>
+}
+
+function SkillLogo({ name, compact = false }: { name: SkillLogoName; compact?: boolean }) {
+  const [failed, setFailed] = useState(false)
+  if (failed) return null
+  const size = compact ? 16 : 24
+  return <img src={`${import.meta.env.BASE_URL}skill-logos/${name}.svg`} alt="" width={size} height={size} onError={() => setFailed(true)} className="shrink-0 object-contain"/>
 }
 
 function ProjectArt({ item }: { item: Entry }) {
@@ -720,7 +731,10 @@ export default function App() {
         <section id="skills" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
           <SectionHeading label="Skills" title="My web and design toolkit.">Select a skill or tool to see how I use it.</SectionHeading>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {skills.map(item => <button key={item.title} onPointerMove={gloss} className={`${glass} ${glassTouch} flex min-h-[66px] items-center justify-center rounded-[23px] p-3 text-center text-sm font-semibold [--glass-tint:#d6edef95] [--glass-night-tint:#25506492] hover:text-orbit-skills sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}>{item.title}</button>)}
+            {skills.map(item => <button key={item.title} onPointerMove={gloss} className={`${glass} ${glassTouch} flex min-h-[66px] flex-col items-center justify-center gap-1.5 rounded-[23px] p-3 text-center text-sm font-semibold [--glass-tint:#d6edef95] [--glass-night-tint:#25506492] hover:text-orbit-skills sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}>
+              {item.logo && <SkillLogo name={item.logo}/>}
+              {item.title}
+            </button>)}
           </div>
         </section>
         <section id="hackathons" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
