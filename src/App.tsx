@@ -221,7 +221,6 @@ function GlassAtmosphere({ hero = false }: { hero?: boolean }) {
 type Orbit = (typeof orbits)[number]
 type Detail = { item: Entry; orbit: Orbit }
 const TAU = Math.PI * 2
-const compactOrbitWidth = .78
 function position(o: Orbit, t: number) {
   const x = Math.cos(t) * o.radius
   const depth = Math.sin(t)
@@ -428,6 +427,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     let height = 0
     let orbitWidth = 1
     let visible = true
+    const badgeWidths = new WeakMap<HTMLButtonElement, number>()
     const measure = () => {
       const area = scene.current
       if (!area) return
@@ -436,13 +436,18 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
       height = bounds.height
       if (!width) return
       const narrow = !desktop.matches
-      const widest = Math.max(0, ...nodes.current.flat().map(node => node?.offsetWidth ?? 0))
-      const halfBadge = widest * (narrow ? 1.09 : 1.17) / 2
+      let widest = 0
+      nodes.current.flat().forEach(node => {
+        if (!node) return
+        const badgeWidth = node.offsetWidth
+        badgeWidths.set(node, badgeWidth)
+        widest = Math.max(widest, badgeWidth)
+      })
       const viewport = area.closest('section')?.clientWidth ?? width
-      const inset = narrow ? 8 : 22
-      // Fit the whole path once; every badge and track uses the same projection.
-      const fit = Math.max(0, viewport / 2 - inset - halfBadge) / (width * orbitReach)
-      orbitWidth = Math.min(narrow ? compactOrbitWidth : 1, fit)
+      // Extend past the phone edges without changing the shared projection of badges and tracks.
+      const reach = narrow ? viewport / 2 + Math.min(110, viewport * .23) : viewport / 2 - 22 - widest * 1.17 / 2
+      const projection = Math.max(0, reach) / (width * orbitReach)
+      orbitWidth = narrow ? projection : Math.min(1, projection)
       area.style.setProperty('--orbit-width', String(orbitWidth))
     }
     const resize = new ResizeObserver(() => {
@@ -475,6 +480,10 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         const scale = narrow ? 1 + .045 * (p.depth + 1) : Math.max(.82, Math.min(1.17, p.p))
         const x = (.5 + (p.x / 960 - .5) * orbitWidth) * width
         const y = p.y * height / 660
+        // Keep keyboard focus on fully visible badges; every entry is also listed below.
+        const halfBadge = (badgeWidths.get(node) ?? 0) * scale / 2
+        const tabIndex = narrow && (x - halfBadge < 4 || x + halfBadge > width - 4) ? -1 : 0
+        if (node.tabIndex !== tabIndex) node.tabIndex = tabIndex
         const transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`
         node.style.transform = transform
         // Ease in a foreground copy at the sides of the ring so the portrait never pops over a badge.
@@ -721,7 +730,7 @@ export default function App() {
       </div>
     </header>
     <main>
-      <section id="home" aria-labelledby="portfolio-title" className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-hidden border-b border-divider bg-canvas lg:block lg:min-h-[max(755px,100svh)]">
+      <section id="home" aria-labelledby="portfolio-title" className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-clip border-b border-divider bg-canvas lg:block lg:min-h-[max(755px,100svh)]">
         <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <GlassAtmosphere hero/>
         <Starfield/>
