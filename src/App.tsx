@@ -246,7 +246,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     let last = 0
     const tick = (time: number) => {
       if (!motion.matches && !compact.matches && !paused && !hover.current && !scene.current?.contains(document.activeElement)) {
-        elapsed.current = Math.min(4.8, elapsed.current + (last ? Math.min(time - last, 40) / 1000 : 0))
+        elapsed.current += last ? Math.min(time - last, 40) / 1000 : 0
       }
       last = time
       orbits.forEach((o, i) => o.items.forEach((_, j) => {
@@ -259,7 +259,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         node.style.setProperty('--node-scale', String(Math.max(.82, Math.min(1.17, p.p))))
         node.style.setProperty('--node-opacity', p.z < 0 ? '.86' : '1')
       }))
-      if (elapsed.current < 4.8 && !paused) frame = requestAnimationFrame(tick)
+      if (!paused) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
@@ -425,17 +425,19 @@ export default function App() {
   const [active, setActive] = useState<string | null>(null)
   const [detail, setDetail] = useState<Detail | null>(null)
   const [certificates, setCertificates] = useState<Record<string, File | null>>({})
-  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [motionPreference, setMotionPreference] = useState<'continuous' | 'still'>('continuous')
+  const paused = reducedMotion || motionPreference === 'still'
   const stage = useRef<HTMLElement>(null)
   useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const change = () => {
-      setPaused(query.matches)
-      if (query.matches) {
-        stage.current?.style.setProperty('--px', '0px')
-        stage.current?.style.setProperty('--py', '0px')
-      }
+    if (paused) {
+      stage.current?.style.setProperty('--px', '0px')
+      stage.current?.style.setProperty('--py', '0px')
     }
+  }, [paused])
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => setReducedMotion(query.matches)
     query.addEventListener('change', change)
     const update = () => {
       const target = window.innerHeight * .37
@@ -518,7 +520,18 @@ export default function App() {
             </div>
           </div>
         </section>
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/12 py-6 text-sm text-slate-700"><span>© Saurab Bhagat</span><a href="#home" className={pill}>Back to orbit</a></footer>
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/12 py-6 text-sm text-slate-700">
+          <span>© Saurab Bhagat</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex flex-wrap items-center gap-2">Motion
+              <select className={`${pill} disabled:cursor-default`} disabled={reducedMotion} value={paused ? 'still' : 'continuous'} onChange={event => setMotionPreference(event.currentTarget.value === 'still' ? 'still' : 'continuous')}>
+                <option value="continuous">Continuous</option>
+                <option value="still">{reducedMotion ? 'Still (system setting)' : 'Still'}</option>
+              </select>
+            </label>
+            <a href="#home" className={pill}>Back to orbit</a>
+          </div>
+        </footer>
       </div>
     </main>
     <DetailDialog detail={detail} close={() => { setDetail(null); setActive(null) }} certificate={detail ? certificates[detail.item.title] ?? null : null} onCertificateChange={file => {
