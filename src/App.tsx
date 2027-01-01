@@ -25,9 +25,9 @@ const projects: Entry[] = [
   { title: 'Idea Hub', mark: 'IH', description: 'Built by my team, Controversial Coders, at SOSHackathon on November 27–28.', projectLabel: 'Team project' },
 ]
 const orbits = [
-  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 381, minor: 133, tilt: -0.31, depth: 124, speed: 0.155, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
-  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 473, minor: 183, tilt: 0.245, depth: 150, speed: -0.124, phases: [1.05, 2.62, 4.19, 5.76] },
-  { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 555, minor: 215, tilt: -0.115, depth: 188, speed: 0.099, phases: [2.42, 3.88, 5.78, 1.55, 4.85] },
+  { id: 'skills', name: 'Skills', color: 'var(--color-orbit-skills)', items: skills, radius: 381, minor: 133, tilt: -0.31, depth: 124, speed: 0.155, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
+  { id: 'hackathons', name: 'Hackathons', color: 'var(--color-orbit-hackathons)', items: hackathons, radius: 473, minor: 183, tilt: 0.245, depth: 150, speed: -0.124, phases: [1.05, 2.62, 4.19, 5.76] },
+  { id: 'projects', name: 'Projects', color: 'var(--color-orbit-projects)', items: projects, radius: 555, minor: 215, tilt: -0.115, depth: 188, speed: 0.099, phases: [2.42, 3.88, 5.78, 1.55, 4.85] },
 ] as const
 const nav = ['Home', 'About', 'Skills', 'Hackathons', 'Projects', 'Contact']
 const socialLinks = [
@@ -38,24 +38,24 @@ const socialLinks = [
 
 function SocialLogo({ name }: { name: (typeof socialLinks)[number]['name'] }) {
   const size = 'size-[18px] shrink-0'
-  if (name === 'Instagram') return <svg aria-hidden="true" viewBox="0 0 24 24" className={`${size} text-[#a62c69]`} fill="none" stroke="currentColor" strokeWidth="2">
+  if (name === 'Instagram') return <svg aria-hidden="true" viewBox="0 0 24 24" className={`${size} text-[#a62c69] dark:text-[#ff9dce]`} fill="none" stroke="currentColor" strokeWidth="2">
     <rect x="3" y="3" width="18" height="18" rx="5"/>
     <circle cx="12" cy="12" r="4"/>
     <circle cx="17.5" cy="6.5" r="1.15" fill="currentColor" stroke="none"/>
   </svg>
-  if (name === 'Facebook') return <svg aria-hidden="true" viewBox="0 0 16 16" className={`${size} text-[#0866d8]`} fill="currentColor">
+  if (name === 'Facebook') return <svg aria-hidden="true" viewBox="0 0 16 16" className={`${size} text-[#0866d8] dark:text-[#9ecbff]`} fill="currentColor">
     <path d="M16 8.049C16 3.603 12.418 0 8 0S0 3.603 0 8.049C0 12.067 2.926 15.397 6.75 16v-5.625H4.719V8.049H6.75V6.276c0-2.017 1.194-3.131 3.022-3.131.875 0 1.791.157 1.791.157v1.981h-1.009c-.994 0-1.304.621-1.304 1.258v1.508h2.219l-.355 2.326H9.25V16C13.074 15.397 16 12.067 16 8.049Z"/>
   </svg>
-  return <svg aria-hidden="true" viewBox="0 0 16 16" className={`${size} text-slate-900`} fill="currentColor">
+  return <svg aria-hidden="true" viewBox="0 0 16 16" className={`${size} text-ink`} fill="currentColor">
     <path d="M8 0C3.58 0 0 3.582 0 8c0 3.54 2.292 6.533 5.47 7.59.4.074.546-.174.546-.385 0-.19-.007-.693-.01-1.36-2.225.483-2.695-1.073-2.695-1.073-.364-.924-.89-1.17-.89-1.17-.728-.498.055-.488.055-.488.805.056 1.228.826 1.228.826.714 1.223 1.873.87 2.33.665.072-.517.28-.87.508-1.07-1.776-.202-3.644-.888-3.644-3.953 0-.873.313-1.587.824-2.147-.083-.203-.357-1.016.079-2.117 0 0 .672-.215 2.2.82A7.65 7.65 0 0 1 8 3.87c.68.003 1.365.092 2.004.27 1.527-1.035 2.198-.82 2.198-.82.437 1.101.163 1.914.08 2.117.513.56.823 1.274.823 2.147 0 3.073-1.87 3.749-3.652 3.947.287.248.543.735.543 1.482 0 1.07-.01 1.932-.01 2.195 0 .213.144.462.55.384A8.012 8.012 0 0 0 16 8c0-4.418-3.582-8-8-8Z"/>
   </svg>
 }
 
-const glassMaterial = 'border border-white/85 bg-white/20 bg-[image:radial-gradient(ellipse_at_var(--glint-x,24%)_var(--glint-y,0%),#ffffffe8,transparent_68%),linear-gradient(148deg,#fff9_0%,var(--glass-tint,#d8e4fb55)_45%,#ffffff30_67%,#ffffffb8_100%)] backdrop-blur-[18px] backdrop-saturate-[170%]'
+const glassMaterial = 'border border-white/85 bg-white/20 bg-[image:radial-gradient(ellipse_at_var(--glint-x,24%)_var(--glint-y,0%),#ffffffe8,transparent_68%),linear-gradient(148deg,#fff9_0%,var(--glass-tint,#d8e4fb55)_45%,#ffffff30_67%,#ffffffb8_100%)] backdrop-blur-[18px] backdrop-saturate-[170%] dark:border-[#bdcbff]/25 dark:bg-[#121a2c]/80 dark:bg-[image:radial-gradient(ellipse_at_var(--glint-x,24%)_var(--glint-y,0%),#d0dfff29,transparent_70%),linear-gradient(148deg,#8d9ed024_0%,var(--glass-night-tint,#344d7b54)_45%,#11162a36_72%,#9fafd529_100%)]'
 const glass = `${glassMaterial} shadow-liquid`
 const glassPanel = `${glassMaterial} shadow-liquid-panel`
 const glassTouch = 'transition-[translate,scale,box-shadow,color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:shadow-liquid-active active:scale-[.97]'
-const pill = `${glass} ${glassTouch} inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium hover:-translate-y-0.5 hover:text-[#303d61]`
+const pill = `${glass} ${glassTouch} inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium hover:-translate-y-0.5 hover:text-[#303d61] dark:hover:text-white`
 const eyebrow = 'font-mono text-sm uppercase tracking-[0.16em]'
 
 function gloss(event: ReactPointerEvent<HTMLElement>) {
@@ -148,16 +148,26 @@ function AmbientSound() {
     }
   }
 
-  return <div className="pointer-events-auto absolute top-2 right-2 lg:static">
-    <button type="button" aria-label="Ambient sound" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} disabled={busy} className={`${pill} gap-2 px-3.5 text-slate-700 aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa]`}>
+  return <div className="relative">
+    <button type="button" aria-label="Ambient sound" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} disabled={busy} className={`${pill} gap-2 px-3.5 text-muted aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa] dark:aria-pressed:[--glass-night-tint:#2d5d6d80]`}>
       <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 8h3l3-3v10l-3-3H3z"/>
         {playing ? <path d="M12 7a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/> : <path d="m12 8 4 4m0-4-4 4"/>}
       </svg>
-      {playing ? 'Sound on' : busy ? 'Starting' : 'Sound off'}
+      <span className="max-[370px]:sr-only">{playing ? 'Sound on' : busy ? 'Starting' : 'Sound off'}</span>
     </button>
-    {failed && <p role="status" className={`${glass} absolute top-full right-0 mt-2 w-max max-w-[75vw] rounded-xl px-3 py-2 text-sm text-slate-900`}>Sound couldn’t start. Try again.</p>}
+    {failed && <p role="status" className={`${glass} absolute top-full right-0 mt-2 w-max max-w-[75vw] rounded-xl px-3 py-2 text-sm text-ink`}>Sound couldn’t start. Try again.</p>}
   </div>
+}
+
+function ThemeSwitch({ dark, onToggle }: { dark: boolean; onToggle: () => void }) {
+  return <button type="button" onClick={onToggle} className={`${pill} h-11 w-11 shrink-0 !px-0 text-ink`} aria-label="Dark mode" aria-pressed={dark} title={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[19px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {dark
+        ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></>
+        : <path d="M20.7 15.1A8.9 8.9 0 0 1 8.9 3.3 9 9 0 1 0 20.7 15.1Z"/>}
+    </svg>
+  </button>
 }
 
 function LiquidNav({ current }: { current: string }) {
@@ -177,19 +187,19 @@ function LiquidNav({ current }: { current: string }) {
     return () => observer.disconnect()
   }, [current])
   return <nav ref={navRef} aria-label="Main navigation" onPointerMove={gloss} className={`${glassPanel} pointer-events-auto relative isolate mx-auto flex w-max max-w-full items-center gap-0.5 rounded-full p-1 sm:gap-1 lg:fixed lg:top-6 lg:left-1/2 lg:-translate-x-1/2`}>
-    <span aria-hidden="true" className="pointer-events-none absolute inset-y-1 left-0 w-[var(--tab-w,0px)] translate-x-[var(--tab-x,0px)] rounded-full border border-white/90 bg-[linear-gradient(166deg,#ffffffed,#dfeaffd9_62%,#fffffff0)] shadow-liquid-active transition-[translate,width] duration-500 ease-[cubic-bezier(.22,1,.36,1)]"/>
+    <span aria-hidden="true" className="pointer-events-none absolute inset-y-1 left-0 w-[var(--tab-w,0px)] translate-x-[var(--tab-x,0px)] rounded-full border border-white/90 bg-[linear-gradient(166deg,#ffffffed,#dfeaffd9_62%,#fffffff0)] shadow-liquid-active transition-[translate,width] duration-500 ease-[cubic-bezier(.22,1,.36,1)] dark:border-white/30 dark:bg-[linear-gradient(160deg,#53678d,#30466b_65%,#3d5179)]"/>
     {nav.map(name => {
       const id = name.toLowerCase()
       const selected = current === id
-      return <a key={id} href={`#${id}`} aria-current={selected ? 'location' : undefined} className={`relative z-10 flex min-h-11 items-center rounded-full px-1.5 text-sm font-medium transition-colors max-[370px]:px-1 max-[345px]:px-0.5 sm:px-3 lg:px-4 ${selected ? 'text-[#182a49]' : 'text-slate-700 hover:bg-white/50 hover:text-slate-950'}`}>{name}</a>
+      return <a key={id} href={`#${id}`} aria-current={selected ? 'location' : undefined} className={`relative z-10 flex min-h-11 items-center rounded-full px-1.5 text-sm font-medium transition-colors max-[370px]:px-1 max-[345px]:px-0.5 sm:px-3 lg:px-4 ${selected ? 'text-[#182a49] dark:text-white' : 'text-muted hover:bg-white/50 hover:text-ink dark:hover:bg-white/10'}`}>{name}</a>
     })}
   </nav>
 }
 
 function GlassAtmosphere({ hero = false }: { hero?: boolean }) {
   return <div aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 overflow-hidden ${hero
-    ? 'bg-[radial-gradient(ellipse_at_36%_50%,#dbeeffbd,transparent_43%),radial-gradient(ellipse_at_67%_50%,#e5dcf5bd,transparent_45%),radial-gradient(ellipse_at_57%_78%,#fbe9dbb0,transparent_40%)]'
-    : 'bg-[radial-gradient(ellipse_50%_15%_at_76%_10%,#e3e9fbd9,transparent),radial-gradient(ellipse_57%_20%_at_1%_44%,#daedf5bd,transparent),radial-gradient(ellipse_52%_20%_at_100%_71%,#e9e0f6c2,transparent),radial-gradient(ellipse_50%_12%_at_64%_94%,#f9e7d6b0,transparent)]'}`}>
+    ? 'bg-[radial-gradient(ellipse_at_36%_50%,#dbeeffbd,transparent_43%),radial-gradient(ellipse_at_67%_50%,#e5dcf5bd,transparent_45%),radial-gradient(ellipse_at_57%_78%,#fbe9dbb0,transparent_40%)] dark:bg-[radial-gradient(ellipse_at_34%_49%,#223d6aba,transparent_52%),radial-gradient(ellipse_at_67%_46%,#342653bc,transparent_51%),radial-gradient(ellipse_at_54%_78%,#53344583,transparent_43%)]'
+    : 'bg-[radial-gradient(ellipse_50%_15%_at_76%_10%,#e3e9fbd9,transparent),radial-gradient(ellipse_57%_20%_at_1%_44%,#daedf5bd,transparent),radial-gradient(ellipse_52%_20%_at_100%_71%,#e9e0f6c2,transparent),radial-gradient(ellipse_50%_12%_at_64%_94%,#f9e7d6b0,transparent)] dark:bg-[radial-gradient(ellipse_55%_17%_at_80%_10%,#2239618f,transparent),radial-gradient(ellipse_57%_20%_at_1%_44%,#123b4a87,transparent),radial-gradient(ellipse_52%_20%_at_100%_71%,#3d2b5f99,transparent),radial-gradient(ellipse_50%_12%_at_64%_94%,#452d4d8c,transparent)]'}`}>
     {hero && <svg viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none">
       <defs>
         <linearGradient id="glass-caustic" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
@@ -461,17 +471,17 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     return () => { cancelAnimationFrame(frame); resize.disconnect() }
   }, [paused])
   return <div ref={scene} className="pointer-events-none absolute left-1/2 top-1/2 aspect-[960/660] w-[min(102%,1040px)] -translate-1/2 lg:w-[min(73.7vw,1090px)]">
-    <div className="absolute inset-[4%_3%_2%] bg-[radial-gradient(ellipse_at_43%_43%,#bbdce44f,transparent_50%),radial-gradient(ellipse_at_57%_58%,#cab9e458,transparent_53%),radial-gradient(ellipse_at_50%_69%,#f3d4ab4f,transparent_50%)]"/>
+    <div className="absolute inset-[4%_3%_2%] bg-[radial-gradient(ellipse_at_43%_43%,#bbdce44f,transparent_50%),radial-gradient(ellipse_at_57%_58%,#cab9e458,transparent_53%),radial-gradient(ellipse_at_50%_69%,#f3d4ab4f,transparent_50%)] dark:bg-[radial-gradient(ellipse_at_43%_43%,#568dc543,transparent_50%),radial-gradient(ellipse_at_57%_58%,#8867c850,transparent_53%),radial-gradient(ellipse_at_50%_69%,#cc94713a,transparent_50%)]"/>
     <Tracks front={false} active={active}/>
     <SwarmIntro paused={paused}/>
     <div className="absolute left-1/2 top-[9%] z-20 h-[80%] w-[34%] -translate-x-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:w-[32%]">
-      {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-slate-700`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none"/>}
+      {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none dark:drop-shadow-[0_0_14px_#b2c4ff37]"/>}
     </div>
     <Tracks front active={active}/>
     {orbits.map((o, i) => o.items.map((item, j) => {
       const p = position(o, o.phases[j])
-      return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={() => { hover.current = true; setActive(o.id) }} onPointerLeave={() => { hover.current = false; setActive(null) }} onPointerMove={gloss} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute hidden min-h-14 -translate-x-1/2 -translate-y-1/2 items-center whitespace-nowrap rounded-full px-4 text-sm leading-none transition-[box-shadow] duration-300 hover:shadow-liquid-active focus-visible:shadow-liquid-active lg:flex`} style={{ '--accent': o.color, '--glass-tint': 'color-mix(in srgb, var(--accent) 14%, #f6f8ff85)', left: `${p.x / 9.6}%`, top: `${p.y / 6.6}%`, marginLeft: 'var(--px, 0px)', marginTop: 'var(--py, 0px)', scale: 'var(--node-scale, 1)' } as CSSProperties}>
-        <span className="font-semibold text-slate-900">{item.title}</span>
+      return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={() => { hover.current = true; setActive(o.id) }} onPointerLeave={() => { hover.current = false; setActive(null) }} onPointerMove={gloss} onFocus={() => setActive(o.id)} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute hidden min-h-14 -translate-x-1/2 -translate-y-1/2 items-center whitespace-nowrap rounded-full px-4 text-sm leading-none transition-[box-shadow] duration-300 hover:shadow-liquid-active focus-visible:shadow-liquid-active lg:flex`} style={{ '--accent': o.color, '--glass-tint': 'color-mix(in srgb, var(--accent) 14%, #f6f8ff85)', '--glass-night-tint': 'color-mix(in srgb, var(--accent) 19%, #1b2343a0)', left: `${p.x / 9.6}%`, top: `${p.y / 6.6}%`, marginLeft: 'var(--px, 0px)', marginTop: 'var(--py, 0px)', scale: 'var(--node-scale, 1)' } as CSSProperties}>
+        <span className="font-semibold text-ink">{item.title}</span>
         {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
       </button>
     }))}
@@ -481,7 +491,8 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
 function ProjectArt({ item }: { item: Entry }) {
   const n = projects.indexOf(item)
   const color = ['#16685d', '#285f9c', '#965221', '#64458c', '#963c5e'][n] ?? '#64458c'
-  return <svg role="img" aria-label={`${item.title} abstract concept preview`} viewBox="0 0 480 230" className="block w-full rounded-[18px] border border-white/90 bg-[linear-gradient(145deg,#ffffffe8,color-mix(in_srgb,currentColor_11%,#f6f8ff)_52%,#ffffffb0)] shadow-[inset_0_1px_2px_#fff,0_0_0_1px_#40578020]" style={{ color }}>
+  const nightColor = ['#8ce9d4', '#a5d0ff', '#ffd0a1', '#dabfff', '#ffaac9'][n] ?? '#dabfff'
+  return <svg role="img" aria-label={`${item.title} abstract concept preview`} viewBox="0 0 480 230" className="block w-full rounded-[18px] border border-white/90 bg-[linear-gradient(145deg,#ffffffe8,color-mix(in_srgb,currentColor_11%,#f6f8ff)_52%,#ffffffb0)] text-[var(--art-light)] shadow-[inset_0_1px_2px_#fff,0_0_0_1px_#40578020] dark:border-divider dark:bg-[linear-gradient(145deg,#11182c,color-mix(in_srgb,currentColor_17%,#15203a)_52%,#11162a)] dark:text-[var(--art-dark)] dark:shadow-[inset_0_1px_2px_#d0dfff30]" style={{ '--art-light': color, '--art-dark': nightColor } as CSSProperties}>
     <path d="M0 30h480M0 80h480M0 130h480M0 180h480M40 0v230M90 0v230M140 0v230M190 0v230M240 0v230M290 0v230M340 0v230M390 0v230M440 0v230" stroke="currentColor" opacity=".12"/>
     <circle cx="241" cy="115" r="76" fill="currentColor" opacity=".09"/>
     <circle cx="241" cy="115" r="85" fill="none" stroke="currentColor" opacity=".55" strokeDasharray="1 7"/>
@@ -500,13 +511,13 @@ type CertificateView = { src: string; title: string; pdf?: boolean }
 
 function CertificateFile({ src, title, pdf }: CertificateView) {
   const [failed, setFailed] = useState(false)
-  return <div role="region" aria-label="Certificate scan" tabIndex={0} className="min-h-0 flex-1 overflow-auto overscroll-contain bg-slate-100 p-2.5 outline-offset-[-3px] sm:p-5">
+  return <div role="region" aria-label="Certificate scan" tabIndex={0} className="min-h-0 flex-1 overflow-auto overscroll-contain bg-slate-100 p-2.5 outline-offset-[-3px] sm:p-5 dark:bg-[#101526]">
     {pdf
       ? <object data={src} type="application/pdf" aria-label={title} className="block h-full min-h-60 w-full rounded-lg bg-white">
           <p className="p-4 text-sm text-slate-700">This browser can’t show the PDF here. <a href={src} download="certificate.pdf" className="underline">Download the PDF</a>.</p>
         </object>
       : failed
-        ? <p role="status" className="p-4 text-sm text-slate-700">The full-size scan couldn’t load.</p>
+        ? <p role="status" className="p-4 text-sm text-muted">The full-size scan couldn’t load.</p>
         : <img src={src} alt={title} onError={() => setFailed(true)} className="mx-auto block h-auto w-full rounded-lg bg-white"/>}
   </div>
 }
@@ -526,16 +537,16 @@ function CertificateSlot({ title, published, file, onChange, onView }: { title: 
   if (published) return <section aria-labelledby="certificate-title" className={`${glass} mt-6 rounded-[24px] p-4 sm:p-5`}>
     <h3 id="certificate-title" className="text-lg font-semibold">{published.label}</h3>
     {failedPreview === published.src
-      ? <p role="status" className="mt-3 text-sm text-slate-700">The scan preview couldn’t load. Try opening the full-size scan.</p>
+      ? <p role="status" className="mt-3 text-sm text-muted">The scan preview couldn’t load. Try opening the full-size scan.</p>
       : <img src={published.src} alt={`${published.label} awarded to Saurab Bhagat for ${title}`} onError={() => setFailedPreview(published.src)} className="mt-3 max-h-80 w-full rounded-xl border border-slate-900/12 bg-white object-contain"/>}
     <button type="button" className={`${pill} mt-4`} onClick={event => onView({ src: published.src, title: `${title} — ${published.label}` }, event.currentTarget)}>Open full-size scan</button>
   </section>
   return <section aria-labelledby="certificate-title" className={`${glass} mt-6 rounded-[24px] p-4 sm:p-5`}>
     <h3 id="certificate-title" className="text-lg font-semibold">Certificate</h3>
-    <p className="mt-1 text-sm text-slate-700">Choose a PDF, PNG, JPG, or WebP up to 10 MB. Previews stay in this tab and aren’t published.</p>
-    {file && <p role="status" className="mt-3 text-sm font-medium break-all text-slate-800">{file.name}</p>}
+    <p className="mt-1 text-sm text-muted">Choose a PDF, PNG, JPG, or WebP up to 10 MB. Previews stay in this tab and aren’t published.</p>
+    {file && <p role="status" className="mt-3 text-sm font-medium break-all text-ink">{file.name}</p>}
     {url && file?.type.startsWith('image/') && (failedPreview === url
-      ? <p role="status" className="mt-3 text-sm text-slate-700">Couldn’t display this image. Try opening the certificate or choosing another file.</p>
+      ? <p role="status" className="mt-3 text-sm text-muted">Couldn’t display this image. Try opening the certificate or choosing another file.</p>
       : <img src={url} alt={`Certificate preview for ${title}`} onError={() => setFailedPreview(url)} className="mt-3 max-h-64 w-full rounded-xl border border-slate-900/12 bg-white object-contain"/>)}
     <input ref={input} hidden type="file" accept={certificateFormats.join(',')} onChange={event => {
       const selected = event.currentTarget.files?.[0]
@@ -546,7 +557,7 @@ function CertificateSlot({ title, published, file, onChange, onView }: { title: 
       setError('')
       onChange(selected)
     }}/>
-    {error && <p role="alert" className="mt-3 text-sm font-medium text-red-800">{error}</p>}
+    {error && <p role="alert" className="mt-3 text-sm font-medium text-red-800 dark:text-red-200">{error}</p>}
     <div className="mt-4 flex flex-wrap gap-2">
       <button type="button" className={pill} onClick={() => input.current?.click()}>{file ? 'Replace certificate' : 'Add certificate'}</button>
       {url && <button type="button" className={pill} onClick={event => onView({ src: url, title: `${title} — Certificate`, pdf: file?.type === 'application/pdf' }, event.currentTarget)}>Open certificate</button>}
@@ -583,7 +594,7 @@ function DetailDialog({ detail, close, certificate, onCertificateChange }: { det
     }
   }, [detail])
   function dismiss() { if (view) setView(null); else close() }
-  return <dialog ref={dialog} aria-labelledby={view ? 'certificate-view-title' : 'detail-title'} onCancel={e => { e.preventDefault(); dismiss() }} onClick={e => { if (e.target === e.currentTarget) dismiss() }} className={`${glassPanel} fixed inset-0 z-[70] m-auto rounded-[30px] p-0 text-slate-900 [--glass-tint:#edf1ffd5] backdrop:bg-slate-900/25 backdrop:backdrop-blur-md ${view ? 'h-[92dvh] max-h-[92dvh] w-[min(96vw,1080px)] overflow-hidden' : 'max-h-[88dvh] w-[min(92vw,580px)] overflow-auto'}`}>
+  return <dialog ref={dialog} aria-labelledby={view ? 'certificate-view-title' : 'detail-title'} onCancel={e => { e.preventDefault(); dismiss() }} onClick={e => { if (e.target === e.currentTarget) dismiss() }} className={`${glassPanel} fixed inset-0 z-[70] m-auto rounded-[30px] p-0 text-ink [--glass-tint:#edf1ffd5] [--glass-night-tint:#242e4ebf] backdrop:bg-slate-900/25 backdrop:backdrop-blur-md dark:backdrop:bg-black/50 ${view ? 'h-[92dvh] max-h-[92dvh] w-[min(96vw,1080px)] overflow-hidden' : 'max-h-[88dvh] w-[min(92vw,580px)] overflow-auto'}`}>
     {view && <div className="flex h-full min-h-0 flex-col">
       <header className={`${glass} relative z-10 flex shrink-0 items-center justify-between gap-3 px-4 py-2.5 sm:px-6`}>
         <h3 id="certificate-view-title" className="text-base font-semibold">{view.title}</h3>
@@ -598,11 +609,11 @@ function DetailDialog({ detail, close, certificate, onCertificateChange }: { det
       </div>
       {detail.orbit.id === 'projects' && <ProjectArt item={detail.item}/>}
       <h2 id="detail-title" className="mt-4 text-3xl font-semibold">{detail.item.title}</h2>
-      <p className="mt-3 text-base leading-relaxed text-slate-700">{detail.item.description}</p>
+      <p className="mt-3 text-base leading-relaxed text-muted">{detail.item.description}</p>
       {detail.item.stack && <div className="mt-5 flex flex-wrap gap-2">{detail.item.stack.map(s => <span className={`${glass} rounded-full px-3 py-1 text-sm`} key={s}>{s}</span>)}</div>}
       {detail.orbit.id === 'hackathons' && <CertificateSlot key={detail.item.title} title={detail.item.title} published={detail.item.certificate} file={certificate} onChange={onCertificateChange} onView={(data, opener) => { viewerOpener.current = opener; setView(data) }}/>}
       {detail.orbit.id === 'projects' && <div className="mt-6 flex flex-wrap gap-2">
-        {([{ name: 'GitHub', url: detail.item.github }, { name: 'Live demo', url: detail.item.demo }] as const).map(link => link.url ? <a key={link.name} href={link.url} target="_blank" rel="noreferrer" className={pill}>{link.name}</a> : <span key={link.name} className="inline-flex items-center rounded-full border border-slate-900/12 px-3 py-2 text-sm text-slate-700">{link.name} not yet added</span>)}
+        {([{ name: 'GitHub', url: detail.item.github }, { name: 'Live demo', url: detail.item.demo }] as const).map(link => link.url ? <a key={link.name} href={link.url} target="_blank" rel="noreferrer" className={pill}>{link.name}</a> : <span key={link.name} className="inline-flex items-center rounded-full border border-divider px-3 py-2 text-sm text-muted">{link.name} not yet added</span>)}
       </div>}
     </div>}
   </dialog>
@@ -610,9 +621,9 @@ function DetailDialog({ detail, close, certificate, onCertificateChange }: { det
 
 function SectionHeading({ label, title, children }: { label: string; title: string; children?: React.ReactNode }) {
   return <div className="mb-8 max-w-2xl sm:mb-10">
-    <p className={`${eyebrow} mb-3 text-[#84451e]`}>{label}</p>
+    <p className={`${eyebrow} mb-3 text-warm`}>{label}</p>
     <h2 className="text-4xl leading-[1.04] font-semibold tracking-[-0.065em] sm:text-6xl">{title}</h2>
-    {children && <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-700">{children}</p>}
+    {children && <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">{children}</p>}
   </div>
 }
 
@@ -621,10 +632,23 @@ export default function App() {
   const [active, setActive] = useState<string | null>(null)
   const [detail, setDetail] = useState<Detail | null>(null)
   const [certificates, setCertificates] = useState<Record<string, File | null>>({})
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [themeChoice, setThemeChoice] = useState<'light' | 'dark' | null>(null)
+  const theme = themeChoice ?? (systemDark ? 'dark' : 'light')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [motionPreference, setMotionPreference] = useState<'continuous' | 'still'>('continuous')
   const paused = reducedMotion || motionPreference === 'still'
   const stage = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => setSystemDark(query.matches)
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090c17' : '#ffffff')
+  }, [theme])
   useEffect(() => {
     if (paused) {
       stage.current?.style.setProperty('--px', '0px')
@@ -656,70 +680,73 @@ export default function App() {
     el.style.setProperty('--px', `${((event.clientX - r.left) / r.width - .5) * 17}px`)
     el.style.setProperty('--py', `${((event.clientY - r.top) / r.height - .5) * 12}px`)
   }
-  return <div className="min-h-screen overflow-x-clip bg-white text-[#161721]">
+  return <div className="min-h-screen overflow-x-clip bg-canvas text-ink">
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center gap-1 px-2 pt-2 lg:flex-row lg:justify-between lg:px-[4.15vw] lg:pt-6">
       <a href="#home" className={`${pill} pointer-events-auto self-start px-4 text-base font-semibold tracking-tight lg:self-auto`} aria-label="Saurab Bhagat — Home">
         Saurab Bhagat
       </a>
       <LiquidNav current={current}/>
-      <AmbientSound/>
+      <div className="pointer-events-auto absolute top-2 right-2 flex items-center gap-2 lg:static">
+        <AmbientSound/>
+        <ThemeSwitch dark={theme === 'dark'} onToggle={() => setThemeChoice(theme === 'dark' ? 'light' : 'dark')}/>
+      </div>
     </header>
     <main>
-      <section ref={stage} id="home" aria-labelledby="portfolio-title" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-hidden border-b border-slate-900/12 bg-white lg:block lg:min-h-[max(755px,100svh)]">
+      <section ref={stage} id="home" aria-labelledby="portfolio-title" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-hidden border-b border-divider bg-canvas lg:block lg:min-h-[max(755px,100svh)]">
         <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <GlassAtmosphere hero/>
         <Starfield/>
         <div className="relative mt-[108px] aspect-[960/660] min-h-[240px] flex-1 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
-          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-black select-none">SAURAB</div>
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-black select-none dark:text-[#909ec3]">SAURAB</div>
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
-        <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-center gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:justify-between">
-          <span className="hidden font-mono text-xs tracking-[.13em] text-slate-700 lg:block">ORBITAL SYSTEM</span>
-          <a href="#about" className={`${pill} ${eyebrow} text-slate-700 lg:absolute lg:left-1/2 lg:-translate-x-1/2`}>Scroll to explore</a>
+        <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-center gap-3 border-t border-divider sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:justify-between">
+          <span className="hidden font-mono text-xs tracking-[.13em] text-muted lg:block">ORBITAL SYSTEM</span>
+          <a href="#about" className={`${pill} ${eyebrow} text-muted lg:absolute lg:left-1/2 lg:-translate-x-1/2`}>Scroll to explore</a>
         </div>
       </section>
       <div className="relative isolate">
       <GlassAtmosphere/>
       <div className="mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-[4.15vw]">
-        <section id="about" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
-          <div onPointerMove={gloss} className={`${glassPanel} rounded-[36px] p-7 [--glass-tint:#dce7ff70] sm:p-12`}>
+        <section id="about" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
+          <div onPointerMove={gloss} className={`${glassPanel} rounded-[36px] p-7 [--glass-tint:#dce7ff70] [--glass-night-tint:#29416c85] sm:p-12`}>
             <SectionHeading label="About me" title="Curiosity is my starting point.">I’m a creative developer interested in technology, AI, and interactive digital experiences. I like taking ideas from a rough sketch to something you can actually use, explore, and learn from.</SectionHeading>
-            <blockquote className="mb-8 max-w-2xl border-l-2 border-[#965221]/65 pl-4 text-xl leading-snug font-medium tracking-tight text-[#84451e] sm:pl-6 sm:text-2xl">
+            <blockquote className="mb-8 max-w-2xl border-l-2 border-warm/65 pl-4 text-xl leading-snug font-medium tracking-tight text-warm sm:pl-6 sm:text-2xl">
               <p>I break design rules because following them makes everything look the same.</p>
             </blockquote>
             <div className="flex flex-wrap gap-3"><a href="#projects" className={pill}>View Projects</a><a href="#contact" className={pill}>Contact Me</a></div>
           </div>
         </section>
-        <section id="skills" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
+        <section id="skills" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
           <SectionHeading label="Skills" title="My web and design toolkit.">Select a skill or tool to see how I use it.</SectionHeading>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {skills.map(item => <button key={item.title} onPointerMove={gloss} className={`${glass} ${glassTouch} flex min-h-[66px] items-center justify-center rounded-[23px] p-3 text-center text-sm font-semibold [--glass-tint:#d6edef95] hover:text-[#216779] sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}>{item.title}</button>)}
+            {skills.map(item => <button key={item.title} onPointerMove={gloss} className={`${glass} ${glassTouch} flex min-h-[66px] items-center justify-center rounded-[23px] p-3 text-center text-sm font-semibold [--glass-tint:#d6edef95] [--glass-night-tint:#25506492] hover:text-orbit-skills sm:px-4`} onClick={() => setDetail({ orbit: orbits[0], item })}>{item.title}</button>)}
           </div>
         </section>
-        <section id="hackathons" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
+        <section id="hackathons" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
           <SectionHeading label="Hackathons" title="Building against the clock.">Open an event to see its details and any available certificate.</SectionHeading>
-          <ol className="space-y-4 border-l border-[#96522150] pl-5 sm:pl-8">
-            {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-[#965221] shadow-[0_0_12px_#96522150] sm:-left-[37px]"/><button onPointerMove={gloss} onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} ${glassTouch} block w-full rounded-[24px] p-4 text-left [--glass-tint:#f0e1d47a] sm:p-5`}><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-slate-700">{[...(item.stack ?? []), item.certificate?.label].filter(Boolean).join(' · ')}</span></button></li>)}
+          <ol className="space-y-4 border-l border-orbit-hackathons/35 pl-5 sm:pl-8">
+            {hackathons.map(item => <li key={item.title} className="relative"><span className="absolute top-7 -left-[25px] size-[9px] rounded-full bg-orbit-hackathons sm:-left-[37px]"/><button onPointerMove={gloss} onClick={() => setDetail({ orbit: orbits[1], item })} className={`${glass} ${glassTouch} block w-full rounded-[24px] p-4 text-left [--glass-tint:#f0e1d47a] [--glass-night-tint:#57405482] sm:p-5`}><span className="block text-lg font-medium">{item.title}</span><span className="text-sm text-muted">{[...(item.stack ?? []), item.certificate?.label].filter(Boolean).join(' · ')}</span></button></li>)}
           </ol>
         </section>
-        <section id="projects" className="scroll-mt-24 border-b border-slate-900/12 py-18 sm:py-24">
+        <section id="projects" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
           <SectionHeading label="Projects" title="Selected builds.">Select a project to see its preview, details, and any available links.</SectionHeading>
           <div className="grid gap-5 md:grid-cols-2">
-            {projects.map(item => <button key={item.title} onPointerMove={gloss} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glassPanel} ${glassTouch} rounded-[29px] p-3 text-left [--glass-tint:#e5ddf67a] hover:-translate-y-1 sm:p-4`}>
+            {projects.map(item => <button key={item.title} onPointerMove={gloss} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glassPanel} ${glassTouch} rounded-[29px] p-3 text-left [--glass-tint:#e5ddf67a] [--glass-night-tint:#47386791] hover:-translate-y-1 sm:p-4`}>
               <ProjectArt item={item}/>
-              <div className="px-2 pt-4 pb-2"><div className={`${eyebrow} mb-1 text-[#64458c]`}>{item.projectLabel ?? 'Concept'}</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-slate-700">{item.description}</p></div>
+              <div className="px-2 pt-4 pb-2"><div className={`${eyebrow} mb-1 text-orbit-projects`}>{item.projectLabel ?? 'Concept'}</div><h3 className="text-2xl font-semibold tracking-tight">{item.title}</h3><p className="mt-1 text-sm text-muted">{item.description}</p></div>
             </button>)}
           </div>
         </section>
         <section id="contact" className="scroll-mt-24 py-18 sm:py-24">
-          <div onPointerMove={gloss} className={`${glassPanel} rounded-[36px] p-7 [--glass-tint:#f0e2f384] sm:p-12`}>
+          <div onPointerMove={gloss} className={`${glassPanel} rounded-[36px] p-7 [--glass-tint:#f0e2f384] [--glass-night-tint:#56355d89] sm:p-12`}>
             <SectionHeading label="Contact" title="Saurab Bhagat">I’m interested in creative projects, collaborative builds, and conversations about what comes next.</SectionHeading>
             <div className="flex flex-wrap gap-3">
               {socialLinks.map(({ name, href }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className={pill}><SocialLogo name={name}/>{name}</a>)}
             </div>
           </div>
         </section>
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-900/12 py-6 text-sm text-slate-700">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-divider py-6 text-sm text-muted">
           <span>© Saurab Bhagat</span>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex flex-wrap items-center gap-2">Motion

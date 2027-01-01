@@ -1,9 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
-@theme {
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme static {
   --font-sans: 'Space Grotesk', Arial, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;
+  --color-canvas: #fff;
+  --color-ink: #161721;
+  --color-muted: #334155;
+  --color-divider: #0f172a1f;
+  --color-warm: #84451e;
+  --color-orbit-skills: #216779;
+  --color-orbit-hackathons: #965221;
+  --color-orbit-projects: #64458c;
   --shadow-liquid: inset 0 1.5px 1px #ffffff, inset 0 -2px 4px #7d91b629, inset 0 0 0 1px #ffffff6b, 0 0 0 1px #4057801c, 0 4px 8px #3c4b701a, 0 11px 24px #3c4b7017;
   --shadow-liquid-panel: inset 0 2px 2px #ffffff, inset 0 -3px 8px #8a9bc32b, inset 0 0 0 1px #ffffffa3, 0 0 0 1px #4057801a, 0 10px 24px #3d50721a, 0 28px 68px #596d9729;
   --shadow-liquid-active: inset 0 1.5px 1px #ffffff, inset 0 -2px 5px #8293b85c, 0 0 0 1px #64799f3b, 0 4px 13px #384d7633;
@@ -14,7 +24,23 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
-    background: #fff;
+    background: var(--color-canvas);
+    color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --color-canvas: #090c17;
+    --color-ink: #f2f5ff;
+    --color-muted: #c3cce2;
+    --color-divider: #dbe6ff26;
+    --color-warm: #ffc8a1;
+    --color-orbit-skills: #89e4e7;
+    --color-orbit-hackathons: #ffc48e;
+    --color-orbit-projects: #d8baff;
+    --shadow-liquid: inset 0 1.5px 1px #e3ecff44, inset 0 -2px 5px #8ea9ff26, inset 0 0 0 1px #c5d4ff14, 0 0 0 1px #06091699, 0 6px 18px #01030d73, 0 12px 30px #02030b57;
+    --shadow-liquid-panel: inset 0 2px 2px #edf2ff38, inset 0 -3px 9px #96b3ff24, inset 0 0 0 1px #c7d7ff17, 0 0 0 1px #080b17a6, 0 10px 24px #03061180, 0 28px 68px #02030e94;
+    --shadow-liquid-active: inset 0 1.5px 1px #e8efff61, inset 0 -2px 6px #adbcff3d, 0 0 0 1px #b9ccff3b, 0 4px 14px #020512a6;
   }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
