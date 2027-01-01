@@ -453,6 +453,7 @@ export default function App() {
         <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <Starfield/>
         <div className="relative mt-[108px] aspect-[960/660] min-h-[240px] flex-1 lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 bg-[linear-gradient(165deg,#cfc8d7,#e7dfe2)] bg-clip-text text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-transparent select-none">SAURAB</div>
           <Scene paused={paused || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
         <div className="relative z-[36] mx-6 mt-8 flex min-h-[65px] items-center justify-center gap-3 border-t border-slate-900/12 sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:justify-between">
