@@ -12,17 +12,17 @@ const skills: Entry[] = [
 ]
 const hackathons: Entry[] = [
   { title: 'Controversial Coders', description: 'I took part in the hackathon as a member of Controversial Coders, a team of four.', stack: ['4 team members'] },
-  { title: 'Cyber Utsab', description: 'A hackathon I participated in.' },
-  { title: 'Tech League', description: 'A hackathon I participated in.' },
+  { title: 'Cyber Utsab', description: 'I worked on MediGuard at Cyber Utsab.', stack: ['MediGuard'] },
+  { title: 'Tech League', description: 'Our project was a website design aimed at helping control carbon emissions.', stack: ['Carbon emissions website design'] },
   { title: 'GodawariHacks 2.0', description: 'A hackathon I participated in.' },
-  { title: 'SOSHackathon', description: 'A hackathon I participated in on November 27–28.', stack: ['November 27–28'] },
+  { title: 'SOSHackathon', description: 'Our team built Idea Hub at SOSHackathon on November 27–28.', stack: ['November 27–28', 'Idea Hub'] },
 ]
 const projects: Entry[] = [
   { title: 'Lekha', mark: 'LK', description: 'A concept for making suspicious messages easier to assess and report.', stack: ['React', 'FastAPI', 'Python'], demo: 'https://brisk-pixel-07121904.figma.site' },
-  { title: 'MediGuard', mark: 'MG', description: 'A concept for organizing personal health information in one clear interface.', stack: ['TypeScript', 'React', 'Python'] },
+  { title: 'MediGuard', mark: 'MG', description: 'A Cyber Utsab project for organizing personal health information in one clear interface.', stack: ['TypeScript', 'React', 'Python'], projectLabel: 'Cyber Utsab project' },
   { title: 'HackathonSOS', mark: 'SOS', description: 'A concept for helping hackathon teams coordinate work and get unstuck when time is short.', stack: ['React', 'TypeScript', 'CSS'] },
   { title: 'Sajha Sathi', mark: 'SS', description: 'A concept for mapping goals, milestones, and next steps with AI assistance.', stack: ['React', 'Python', 'AI'], demo: 'https://indigo-rigor-65975805.figma.site' },
-  { title: 'Idea Hub', mark: 'IH', description: 'Built by my team, Controversial Coders.', projectLabel: 'Team project' },
+  { title: 'Idea Hub', mark: 'IH', description: 'Built by my team, Controversial Coders, at SOSHackathon on November 27–28.', projectLabel: 'Team project' },
 ]
 const orbits = [
   { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 337, minor: 116, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 4.15, 5.2, 0.0, 1.05, 2.1] },
