@@ -826,6 +826,12 @@ export default function App() {
             <SectionHeading label="Contact" title="Saurab Bhagat">I’m interested in creative projects, collaborative builds, and conversations about what comes next.</SectionHeading>
             <div className="flex flex-wrap gap-3">
               {socialLinks.map(({ name, href }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className={pill}><SocialLogo name={name}/>{name}</a>)}
+              <a href="tel:+9779804030472" className={pill} aria-label="Call +977 9804030472">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a12 12 0 0 1-6-6l2-2-2-5Z"/>
+                </svg>
+                +977 9804030472
+              </a>
             </div>
           </div>
         </section>
