@@ -3,6 +3,16 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+@keyframes ink-cover {
+  from { transform: translate3d(72%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ink-reveal {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-72%, 0, 0); }
+}
+
 @theme static {
   --font-sans: 'Space Grotesk', Arial, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;

@@ -143,14 +143,65 @@ function BackgroundMusic() {
   </div>
 }
 
-function ThemeSwitch({ dark, onToggle }: { dark: boolean; onToggle: () => void }) {
-  return <button type="button" onClick={onToggle} className={`${pill} h-11 w-11 shrink-0 !px-0 text-ink`} aria-label="Dark mode" aria-pressed={dark} title={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+type Theme = 'light' | 'dark'
+type ThemeSweep = { target: Theme; phase: 'cover' | 'reveal' }
+type ThemeState = { theme: Theme; sweep: ThemeSweep | null }
+
+function advanceThemeSweep(state: ThemeState, sweep: ThemeSweep): ThemeState {
+  if (state.sweep !== sweep) return state
+  return sweep.phase === 'cover'
+    ? { theme: sweep.target, sweep: { ...sweep, phase: 'reveal' } }
+    : { theme: state.theme, sweep: null }
+}
+
+function ThemeSwitch({ dark, busy, onToggle }: { dark: boolean; busy: boolean; onToggle: () => void }) {
+  return <button type="button" onClick={onToggle} className={`${pill} h-11 w-11 shrink-0 !px-0 text-ink`} aria-label="Dark mode" aria-pressed={dark} aria-disabled={busy} title={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[19px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       {dark
         ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></>
         : <path d="M20.7 15.1A8.9 8.9 0 0 1 8.9 3.3 9 9 0 1 0 20.7 15.1Z"/>}
     </svg>
   </button>
+}
+
+function ThemeInk({ sweep, onPhaseEnd }: { sweep: ThemeSweep; onPhaseEnd: () => void }) {
+  const dark = sweep.target === 'dark'
+  return <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100] overflow-clip">
+    <svg viewBox="0 0 1200 720" preserveAspectRatio="none" focusable="false" onAnimationEnd={onPhaseEnd} className={`absolute inset-y-0 -left-[80%] h-full w-[260%] ${sweep.phase === 'cover' ? 'animate-[ink-cover_420ms_cubic-bezier(.43,.03,.55,1)_both]' : 'animate-[ink-reveal_500ms_cubic-bezier(.38,.04,.62,1)_both]'}`}>
+      <defs>
+        <linearGradient id="theme-ink-fill">
+          <stop stopColor={dark ? '#222b3d' : '#cbd8eb'}/>
+          <stop offset=".34" stopColor={dark ? '#090c17' : '#f7faff'}/>
+          <stop offset=".68" stopColor={dark ? '#090c17' : '#fff'}/>
+          <stop offset="1" stopColor={dark ? '#263148' : '#dae5f3'}/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#theme-ink-fill)" d="M294-2
+        C281 35 267 59 231 73 C175 95 119 51 60 102 C111 79 154 124 231 110
+        C270 103 269 130 232 150 C194 171 201 189 158 192 C205 210 203 170 255 180
+        C298 188 277 235 241 246 C179 265 95 224 34 275 C109 246 152 298 224 281
+        C274 268 307 303 260 339 C226 366 160 354 137 395 C180 370 228 401 256 381
+        C294 356 298 406 231 438 C185 461 158 428 99 459 C140 449 193 493 237 472
+        C275 453 277 503 233 524 C199 540 178 511 129 548 C175 531 208 571 248 552
+        C290 534 310 561 265 599 C221 637 153 585 81 641 C142 608 207 676 274 638
+        C301 622 321 652 287 683 L253 722 H908
+        C915 683 941 678 971 660 C1021 632 1076 681 1147 622 C1089 649 1049 601 983 623
+        C931 641 926 603 968 585 C998 571 1027 591 1064 551 C1012 575 1000 539 960 556
+        C912 577 909 526 956 507 C1023 480 1083 533 1166 471 C1111 490 1057 452 990 464
+        C950 473 934 458 968 421 C990 395 1052 401 1081 363 C1033 383 1004 347 970 374
+        C924 411 911 361 960 331 C1010 301 1076 329 1129 277 C1065 310 1021 261 974 287
+        C931 310 894 267 946 229 C984 200 1031 223 1067 182 C1024 206 997 177 958 201
+        C921 225 910 181 955 153 C1022 111 1084 165 1150 101 C1101 126 1054 83 990 103
+        C950 116 926 97 949 60 C966 35 1001 23 1011-2 Z"/>
+      <g fill="none" stroke={dark ? '#a9c4ee' : '#fff'} strokeWidth="2" strokeLinecap="round" opacity={dark ? '.26' : '.8'}>
+        <path d="M120 88C164 85 192 111 238 93M84 262C126 253 178 284 224 267M151 634C194 637 227 662 266 643"/>
+        <path d="M952 602C987 575 1027 582 1059 562M988 474C1030 463 1067 493 1117 483M982 114C1039 94 1074 117 1101 116"/>
+      </g>
+      <g fill={dark ? '#222b3d' : '#dce6f3'}>
+        <path d="M35 112q22-13 39-10-15 10-39 10ZM56 461q19-13 39-5-16 9-39 5ZM17 290q13-10 24-6-8 7-24 6ZM1152 624q19-10 31-22-3 17-31 22ZM1141 275q16-14 33-13-13 9-33 13Z"/>
+      </g>
+    </svg>
+  </div>
 }
 
 function LiquidNav({ current }: { current: string }) {
@@ -669,12 +720,18 @@ export default function App() {
   const [active, setActive] = useState<string | null>(null)
   const [detail, setDetail] = useState<Detail | null>(null)
   const [certificates, setCertificates] = useState<Record<string, File | null>>({})
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [{ theme, sweep: themeSweep }, setThemeState] = useState<ThemeState>({ theme: 'light', sweep: null })
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090c17' : '#ffffff')
   }, [theme])
+  useEffect(() => {
+    if (!themeSweep) return
+    // Complete the switch even if a background tab doesn't deliver animation events.
+    const timeout = window.setTimeout(() => setThemeState(state => advanceThemeSweep(state, themeSweep)), 700)
+    return () => window.clearTimeout(timeout)
+  }, [themeSweep])
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
     const change = () => setReducedMotion(query.matches)
@@ -693,7 +750,15 @@ export default function App() {
     update()
     return () => { query.removeEventListener('change', change); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
   }, [])
+  function toggleTheme() {
+    setThemeState(state => {
+      if (state.sweep) return state
+      const target = state.theme === 'dark' ? 'light' : 'dark'
+      return reducedMotion ? { theme: target, sweep: null } : { theme: state.theme, sweep: { target, phase: 'cover' } }
+    })
+  }
   return <div className="min-h-screen overflow-x-clip bg-canvas text-ink">
+    {themeSweep && <ThemeInk key={themeSweep.phase} sweep={themeSweep} onPhaseEnd={() => setThemeState(state => advanceThemeSweep(state, themeSweep))}/>}
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center gap-1 px-2 pt-2 lg:flex-row lg:justify-between lg:px-[4.15vw] lg:pt-6">
       <a href="#home" className={`${pill} pointer-events-auto self-start px-4 text-base font-semibold tracking-tight lg:self-auto`} aria-label="Saurab Bhagat — Home">
         Saurab Bhagat
@@ -701,7 +766,7 @@ export default function App() {
       <LiquidNav current={current}/>
       <div className="pointer-events-auto absolute top-2 right-2 flex items-center gap-2 lg:static">
         <BackgroundMusic/>
-        <ThemeSwitch dark={theme === 'dark'} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')}/>
+        <ThemeSwitch dark={theme === 'dark'} busy={!!themeSweep} onToggle={toggleTheme}/>
       </div>
     </header>
     <main>
