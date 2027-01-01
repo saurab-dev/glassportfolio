@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
 type Certificate = { src: string; label: string }
@@ -227,7 +227,14 @@ function position(o: Orbit, t: number) {
   const y = Math.sin(t) * o.minor
   const z = Math.sin(t) * o.depth
   const p = 940 / (940 - z)
-  return { x: 480 + (x * Math.cos(o.tilt) - y * Math.sin(o.tilt)) * p, y: 320 + (x * Math.sin(o.tilt) + y * Math.cos(o.tilt)) * p, z, p }
+  return { x: 480 + (x * Math.cos(o.tilt) - y * Math.sin(o.tilt)) * p, y: 174 + .72 * (320 + (x * Math.sin(o.tilt) + y * Math.cos(o.tilt)) * p), p }
+}
+function softenEdge(offset: number, room: number) {
+  const knee = Math.min(20, room)
+  const straight = room - knee
+  const distance = Math.abs(offset)
+  if (distance <= straight || !knee) return Math.sign(offset) * Math.min(distance, room)
+  return Math.sign(offset) * (room - knee * Math.exp(-(distance - straight) / knee))
 }
 function arc(o: Orbit, start: number, end: number) {
   return Array.from({ length: 101 }, (_, i) => {
@@ -368,7 +375,7 @@ function SwarmIntro({ paused }: { paused: boolean }) {
 }
 
 function Tracks({ front, active }: { front: boolean; active: string | null }) {
-  return <svg aria-hidden="true" viewBox="0 0 960 660" preserveAspectRatio="none" className={`pointer-events-none absolute inset-0 h-full w-full scale-x-(--orbit-width) overflow-visible ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
+  return <svg aria-hidden="true" viewBox="0 0 960 660" preserveAspectRatio="none" className={`pointer-events-none absolute inset-0 h-full w-full scale-x-(--orbit-width) overflow-visible ${front ? 'z-[25]' : 'z-0'}`}>
     <defs>
       {orbits.map(o => <linearGradient key={o.id} id={`beam-${o.id}-${front}`} x1="0%" y1="0%" x2="100%" y2="90%">
         <stop stopColor={o.color} stopOpacity=".34"/><stop offset=".2" stopColor="#fff" stopOpacity=".96"/><stop offset=".36" stopColor={o.color} stopOpacity=".56"/><stop offset=".65" stopColor="#fff" stopOpacity=".98"/><stop offset=".86" stopColor={o.color} stopOpacity=".65"/><stop offset="1" stopColor={o.color} stopOpacity=".36"/>
@@ -402,12 +409,13 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
   const scene = useRef<HTMLDivElement>(null)
   const nodes = useRef<(HTMLButtonElement | null)[][]>([[], [], []])
   const elapsed = useRef(0)
+  const separation = useRef(new WeakMap<HTMLButtonElement, number>())
   const hover = useRef(false)
   const touchPress = useRef<number | null>(null)
   const [portraitFailed, setPortraitFailed] = useState(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const compact = window.matchMedia('(max-width: 1023px)')
+    const desktop = window.matchMedia('(min-width: 64rem)')
     let frame = 0
     let last = 0
     let width = 0
@@ -441,13 +449,17 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     const tick = (time: number) => {
       frame = 0
       if (!visible) { last = 0; return }
-      const narrow = compact.matches
+      const narrow = !desktop.matches
       const focused = document.activeElement
+      const dt = last ? Math.min(time - last, 48) / 1000 : 0
       if (!motion.matches && !paused && !hover.current && touchPress.current === null && !(scene.current?.contains(focused) && focused?.matches(':focus-visible'))) {
-        elapsed.current += last ? Math.min(time - last, 40) / 1000 : 0
+        elapsed.current += dt
       }
       last = time
-      const badges: { node: HTMLButtonElement; x: number; y: number; naturalY: number; z: number; scale: number; halfWidth: number; halfHeight: number }[] = []
+      const badges: { node: HTMLButtonElement; x: number; y: number; naturalY: number; scale: number; halfWidth: number; halfHeight: number }[] = []
+      // Reserve a full-width band above the badges for the portrait's head.
+      const safeTop = height * (narrow ? .29 : .33)
+      const limitY = (y: number, halfHeight: number) => Math.min(height - halfHeight - 4, Math.max(safeTop + halfHeight + 5, y))
       orbits.forEach((o, i) => o.items.forEach((_, j) => {
         const node = nodes.current[i][j]
         if (!node || !width || !height) return
@@ -455,65 +467,65 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
         const scale = narrow ? 1 : Math.max(.82, Math.min(1.17, p.p))
         const size = sizes.get(node)
         const halfWidth = (size?.width ?? 112) * scale / 2
-        const halfHeight = narrow ? (size?.height ?? 44) / 2 : 26 * scale
+        const halfHeight = (size?.height ?? 56) * scale / 2
         const inset = narrow ? 8 : -edge
-        const projectedX = (.5 + (p.x / 960 - .5) * (narrow ? compactOrbitWidth : 1)) * width
-        const x = Math.min(width - inset - halfWidth, Math.max(halfWidth + inset, projectedX))
-        const y = p.y * height / 660
-        badges.push({ node, x, y, naturalY: y, z: p.z, scale, halfWidth, halfHeight })
+        const projectedX = (p.x / 960 - .5) * width * (narrow ? compactOrbitWidth : 1)
+        const x = width / 2 + softenEdge(projectedX, Math.max(0, width / 2 - inset - halfWidth))
+        const y = limitY(p.y * height / 660, halfHeight)
+        badges.push({ node, x, y, naturalY: y, scale, halfWidth, halfHeight })
       }))
-      // Give crossing labels a little vertical clearance without changing their orbital phase.
-      const clearance = narrow ? 72 : 32
-      const limitY = (y: number, naturalY: number, halfHeight: number) => {
-        const top = narrow ? halfHeight + 4 : -Infinity
-        const bottom = narrow ? height - halfHeight - 4 : Infinity
-        return Math.min(bottom, naturalY + clearance, Math.max(top, naturalY - clearance, y))
-      }
-      for (let pass = 0; pass < (narrow ? 7 : 3); pass++) {
+      // Ease labels apart before they cross; never swap their offsets in a single frame.
+      const clearance = narrow ? 88 : 44
+      const boundedY = (y: number, badge: (typeof badges)[number]) =>
+        limitY(Math.min(badge.naturalY + clearance, Math.max(badge.naturalY - clearance, y)), badge.halfHeight)
+      for (let pass = 0; pass < (narrow ? 8 : 4); pass++) {
         badges.forEach((a, i) => {
           for (let j = i + 1; j < badges.length; j++) {
             const b = badges[j]
-            if (Math.abs(a.x - b.x) > a.halfWidth + b.halfWidth + 5) continue
-            const overlap = a.halfHeight + b.halfHeight + 6 - Math.abs(a.y - b.y)
+            const proximity = Math.min(1, (a.halfWidth + b.halfWidth + 22 - Math.abs(a.x - b.x)) / 18)
+            if (proximity <= 0) continue
+            const overlap = a.halfHeight + b.halfHeight + 8 - Math.abs(a.y - b.y)
             if (overlap <= 0) continue
-            const push = overlap / 2 * (a.naturalY <= b.naturalY ? 1 : -1)
-            a.y = limitY(a.y - push, a.naturalY, a.halfHeight)
-            b.y = limitY(b.y + push, b.naturalY, b.halfHeight)
+            const push = overlap / 2 * proximity * Math.tanh((b.naturalY - a.naturalY + 5) / 7)
+            a.y = boundedY(a.y - push, a)
+            b.y = boundedY(b.y + push, b)
           }
         })
       }
-      badges.forEach(({ node, x, y, z, scale }) => {
-        node.style.left = `${x}px`
-        node.style.top = `${y}px`
-        node.style.setProperty('--node-layer', String(narrow ? 26 + Math.round((z + 188) / 32) : z >= 0 ? 26 + Math.round(z / 32) : 2 + Math.round((z + 188) / 36)))
-        node.style.setProperty('--node-scale', String(scale))
+      const easing = 1 - Math.exp(-dt * 11)
+      badges.forEach(({ node, x, y, naturalY, scale, halfHeight }) => {
+        const target = y - naturalY
+        const previous = separation.current.get(node) ?? target
+        const offset = dt ? previous + (target - previous) * easing : previous
+        const safeY = limitY(naturalY + offset, halfHeight)
+        separation.current.set(node, safeY - naturalY)
+        node.style.transform = `translate3d(${x.toFixed(2)}px,${safeY.toFixed(2)}px,0) scale(${scale.toFixed(4)})`
       })
       if (!paused) queue()
     }
-    queue()
+    tick(performance.now())
     return () => { cancelAnimationFrame(frame); resize.disconnect(); visibility.disconnect() }
   }, [paused])
   function releaseTouch(event: ReactPointerEvent<HTMLButtonElement>) {
     if (touchPress.current === event.pointerId) touchPress.current = null
   }
-  return <div ref={scene} className="pointer-events-none relative h-[clamp(550px,76svh,660px)] w-full [--orbit-width:var(--compact-orbit-width)] lg:absolute lg:left-1/2 lg:top-1/2 lg:aspect-[960/660] lg:h-auto lg:w-[min(73.7vw,1090px)] lg:-translate-1/2 lg:[--orbit-width:1]" style={{ '--compact-orbit-width': compactOrbitWidth } as CSSProperties}>
+  return <div ref={scene} className="pointer-events-none relative h-[clamp(590px,78svh,690px)] w-full [--orbit-width:var(--compact-orbit-width)] lg:absolute lg:left-1/2 lg:top-1/2 lg:aspect-[960/660] lg:h-auto lg:w-[min(73.7vw,1090px)] lg:-translate-1/2 lg:[--orbit-width:1]" style={{ '--compact-orbit-width': compactOrbitWidth } as CSSProperties}>
     <div className="absolute inset-[4%_3%_2%] bg-[radial-gradient(ellipse_at_43%_43%,#bbdce44f,transparent_50%),radial-gradient(ellipse_at_57%_58%,#cab9e458,transparent_53%),radial-gradient(ellipse_at_50%_69%,#f3d4ab4f,transparent_50%)] dark:bg-[radial-gradient(ellipse_at_43%_43%,#568dc543,transparent_50%),radial-gradient(ellipse_at_57%_58%,#8867c850,transparent_53%),radial-gradient(ellipse_at_50%_69%,#cc94713a,transparent_50%)]"/>
     <Tracks front={false} active={active}/>
     <SwarmIntro paused={paused}/>
-    <div className="absolute left-1/2 top-[49%] z-20 h-[58%] w-[min(53%,320px)] -translate-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:top-[9%] lg:h-[80%] lg:w-[32%] lg:translate-y-0">
+    <div className="absolute left-1/2 top-[44%] z-20 h-[58%] w-[min(53%,320px)] -translate-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:top-[9%] lg:h-[80%] lg:w-[32%] lg:translate-y-0">
       {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none object-contain max-lg:h-full dark:drop-shadow-[0_0_14px_#b2c4ff37]"/>}
     </div>
     <Tracks front active={active}/>
-    {orbits.map((o, i) => o.items.map((item, j) => {
-      const p = position(o, o.phases[j])
-      return <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={event => { if (event.pointerType === 'mouse') { hover.current = true; setActive(o.id) } }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hover.current = false; setActive(null) } }} onPointerDown={event => { if (event.pointerType !== 'mouse') touchPress.current = event.pointerId }} onPointerUp={releaseTouch} onPointerCancel={releaseTouch} onLostPointerCapture={releaseTouch} onPointerMove={gloss} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setActive(o.id) }} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${glass} group pointer-events-auto absolute z-(--node-layer) flex min-h-11 -translate-x-1/2 -translate-y-1/2 touch-manipulation items-center whitespace-nowrap rounded-full px-2.5 text-sm leading-none transition-[box-shadow] duration-300 hover:shadow-liquid-active focus-visible:z-40 focus-visible:shadow-liquid-active lg:min-h-14 lg:px-4`} style={{ '--accent': o.color, '--glass-tint': 'color-mix(in srgb, var(--accent) 14%, #f6f8ff85)', '--glass-night-tint': 'color-mix(in srgb, var(--accent) 19%, #1b2343a0)', left: `calc(50% + ${p.x / 9.6 - 50}% * var(--orbit-width))`, top: `${p.y / 6.6}%`, marginLeft: 'var(--px, 0px)', marginTop: 'var(--py, 0px)', scale: 'var(--node-scale, 1)' } as CSSProperties}>
+    {orbits.map((o, i) => o.items.map((item, j) => (
+      <button key={item.title} ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={event => { if (event.pointerType === 'mouse') { hover.current = true; setActive(o.id) } }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hover.current = false; setActive(null) } }} onPointerDown={event => { if (event.pointerType !== 'mouse') touchPress.current = event.pointerId }} onPointerUp={releaseTouch} onPointerCancel={releaseTouch} onLostPointerCapture={releaseTouch} onPointerMove={gloss} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setActive(o.id) }} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className="group pointer-events-auto absolute top-0 left-0 z-30 flex min-h-11 -translate-x-1/2 -translate-y-1/2 touch-manipulation items-center rounded-full border border-white/85 bg-[#f4f6ff] bg-[linear-gradient(148deg,#fff,var(--badge-tint))] px-2.5 text-sm leading-none whitespace-nowrap shadow-liquid will-change-transform transition-shadow duration-300 hover:z-40 hover:shadow-liquid-active focus-visible:z-40 focus-visible:shadow-liquid-active lg:min-h-14 lg:px-4 dark:border-[#bdcbff]/25 dark:bg-[#151e33] dark:bg-[linear-gradient(148deg,var(--badge-night-tint),#151e33)]" style={{ '--badge-tint': `color-mix(in srgb, ${o.color} 16%, #f4f6ff)`, '--badge-night-tint': `color-mix(in srgb, ${o.color} 18%, #19243d)` } as CSSProperties}>
         <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
           {item.logo && <SkillLogo name={item.logo} compact/>}
           {item.title}
         </span>
         {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 hidden w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible lg:block`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
       </button>
-    }))}
+    )))}
   </div>
 }
 
@@ -674,7 +686,6 @@ export default function App() {
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [motionPreference, setMotionPreference] = useState<'continuous' | 'still'>('continuous')
   const paused = reducedMotion || motionPreference === 'still'
-  const stage = useRef<HTMLElement>(null)
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)')
     const sync = () => setSystemDark(query.matches)
@@ -685,12 +696,6 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090c17' : '#ffffff')
   }, [theme])
-  useEffect(() => {
-    if (paused) {
-      stage.current?.style.setProperty('--px', '0px')
-      stage.current?.style.setProperty('--py', '0px')
-    }
-  }, [paused])
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
     const change = () => setReducedMotion(query.matches)
@@ -709,13 +714,6 @@ export default function App() {
     update()
     return () => { query.removeEventListener('change', change); window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
   }, [])
-  function parallax(event: ReactPointerEvent<HTMLElement>) {
-    if (paused || event.pointerType !== 'mouse' || !window.matchMedia('(min-width: 64rem)').matches) return
-    const el = event.currentTarget
-    const r = el.getBoundingClientRect()
-    el.style.setProperty('--px', `${((event.clientX - r.left) / r.width - .5) * 17}px`)
-    el.style.setProperty('--py', `${((event.clientY - r.top) / r.height - .5) * 12}px`)
-  }
   return <div className="min-h-screen overflow-x-clip bg-canvas text-ink">
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center gap-1 px-2 pt-2 lg:flex-row lg:justify-between lg:px-[4.15vw] lg:pt-6">
       <a href="#home" className={`${pill} pointer-events-auto self-start px-4 text-base font-semibold tracking-tight lg:self-auto`} aria-label="Saurab Bhagat — Home">
@@ -728,7 +726,7 @@ export default function App() {
       </div>
     </header>
     <main>
-      <section ref={stage} id="home" aria-labelledby="portfolio-title" onPointerMove={parallax} onPointerLeave={() => { stage.current?.style.setProperty('--px', '0px'); stage.current?.style.setProperty('--py', '0px') }} className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-hidden border-b border-divider bg-canvas lg:block lg:min-h-[max(755px,100svh)]">
+      <section id="home" aria-labelledby="portfolio-title" className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-hidden border-b border-divider bg-canvas lg:block lg:min-h-[max(755px,100svh)]">
         <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <GlassAtmosphere hero/>
         <Starfield/>
