@@ -828,9 +828,8 @@ export default function App() {
             </div>
           </div>
         </section>
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-divider py-6 text-sm text-muted">
+        <footer className="border-t border-divider py-6 text-sm text-muted">
           <span>© Saurab Bhagat</span>
-          <a href="#home" className={pill}>Back to orbit</a>
         </footer>
       </div>
       </div>
