@@ -70,18 +70,50 @@ function gloss(event: ReactPointerEvent<HTMLElement>) {
 
 function BackgroundMusic() {
   const audio = useRef<HTMLAudioElement>(null)
+  const control = useRef<HTMLButtonElement>(null)
   const [playing, setPlaying] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [waitingForGesture, setWaitingForGesture] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const track = audio.current
-    return () => track?.pause()
+    if (!track) return
+    let mounted = true
+    void track.play().catch((error: DOMException) => {
+      if (!mounted || error.name === 'AbortError') return
+      if (error.name === 'NotAllowedError') setWaitingForGesture(true)
+      else setFailed(true)
+    })
+    return () => {
+      mounted = false
+      track.pause()
+    }
   }, [])
+
+  useEffect(() => {
+    if (!waitingForGesture) return
+    function startAfterGesture(event: Event) {
+      if (!event.isTrusted || (event.target instanceof Node && control.current?.contains(event.target))) return
+      if (event instanceof KeyboardEvent && (event.key === 'Tab' || event.key === 'Escape' || event.ctrlKey || event.metaKey || event.altKey)) return
+      setWaitingForGesture(false)
+      void audio.current?.play().catch((error: DOMException) => {
+        if (error.name === 'NotAllowedError') setWaitingForGesture(true)
+        else if (error.name !== 'AbortError') setFailed(true)
+      })
+    }
+    document.addEventListener('click', startAfterGesture, true)
+    document.addEventListener('keydown', startAfterGesture, true)
+    return () => {
+      document.removeEventListener('click', startAfterGesture, true)
+      document.removeEventListener('keydown', startAfterGesture, true)
+    }
+  }, [waitingForGesture])
 
   async function toggle() {
     const track = audio.current
     if (!track || busy) return
+    setWaitingForGesture(false)
     setFailed(false)
     if (!track.paused) {
       track.pause()
@@ -99,13 +131,13 @@ function BackgroundMusic() {
   }
 
   return <div className="relative">
-    <audio ref={audio} src={`${import.meta.env.BASE_URL}audio/guess-whos-back-shadys-back.mp3`} preload="none" loop onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setFailed(true) }}/>
-    <button type="button" aria-label="Background music" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} disabled={busy} className={`${pill} gap-2 px-3.5 text-muted aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa] dark:aria-pressed:[--glass-night-tint:#2d5d6d80]`}>
+    <audio ref={audio} src={`${import.meta.env.BASE_URL}audio/guess-whos-back-shadys-back.mp3`} preload="none" loop onPlaying={() => { setPlaying(true); setWaitingForGesture(false); setFailed(false) }} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setFailed(true) }}/>
+    <button ref={control} type="button" aria-label="Background music" aria-pressed={playing} aria-busy={busy} onClick={toggle} onPointerMove={gloss} disabled={busy} className={`${pill} gap-2 px-3.5 text-muted aria-pressed:shadow-liquid-active aria-pressed:[--glass-tint:#c8e5ebaa] dark:aria-pressed:[--glass-night-tint:#2d5d6d80]`}>
       <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 8h3l3-3v10l-3-3H3z"/>
         {playing ? <path d="M12 7a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/> : <path d="m12 8 4 4m0-4-4 4"/>}
       </svg>
-      <span className="max-[370px]:sr-only">{playing ? 'Sound on' : busy ? 'Starting' : 'Sound off'}</span>
+      <span className="max-[370px]:sr-only">{playing ? 'Sound on' : busy ? 'Starting' : waitingForGesture ? 'Play sound' : 'Sound off'}</span>
     </button>
     {failed && <p role="status" className={`${glass} absolute top-full right-0 mt-2 w-max max-w-[75vw] rounded-xl px-3 py-2 text-sm text-ink`}>Sound couldn’t start. Try again.</p>}
   </div>
@@ -634,18 +666,10 @@ export default function App() {
   const [active, setActive] = useState<string | null>(null)
   const [detail, setDetail] = useState<Detail | null>(null)
   const [certificates, setCertificates] = useState<Record<string, File | null>>({})
-  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
-  const [themeChoice, setThemeChoice] = useState<'light' | 'dark' | null>(null)
-  const theme = themeChoice ?? (systemDark ? 'dark' : 'light')
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [motionPreference, setMotionPreference] = useState<'continuous' | 'still'>('continuous')
   const paused = reducedMotion || motionPreference === 'still'
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-color-scheme: dark)')
-    const sync = () => setSystemDark(query.matches)
-    query.addEventListener('change', sync)
-    return () => query.removeEventListener('change', sync)
-  }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090c17' : '#ffffff')
@@ -676,7 +700,7 @@ export default function App() {
       <LiquidNav current={current}/>
       <div className="pointer-events-auto absolute top-2 right-2 flex items-center gap-2 lg:static">
         <BackgroundMusic/>
-        <ThemeSwitch dark={theme === 'dark'} onToggle={() => setThemeChoice(theme === 'dark' ? 'light' : 'dark')}/>
+        <ThemeSwitch dark={theme === 'dark'} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')}/>
       </div>
     </header>
     <main>
