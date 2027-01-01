@@ -24,9 +24,9 @@ const projects: Entry[] = [
   { title: 'Life Map AI', mark: 'LM', description: 'A concept for mapping goals, milestones, and next steps with AI assistance.', stack: ['React', 'Python', 'AI'] },
 ]
 const orbits = [
-  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 291, minor: 99, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 3.61, 4.17, 5.13, 5.77, 0.12, 0.74, 1.39, 1.98, 2.53] },
-  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 365, minor: 147, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
-  { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 431, minor: 178, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55] },
+  { id: 'skills', name: 'Skills', color: '#216779', items: skills, radius: 337, minor: 116, tilt: -0.31, depth: 124, speed: 0.086, phases: [3.1, 3.61, 4.17, 5.13, 5.77, 0.12, 0.74, 1.39, 1.98, 2.53] },
+  { id: 'hackathons', name: 'Hackathons', color: '#965221', items: hackathons, radius: 422, minor: 164, tilt: 0.245, depth: 150, speed: -0.069, phases: [0.65, 4.25] },
+  { id: 'projects', name: 'Projects', color: '#64458c', items: projects, radius: 502, minor: 198, tilt: -0.115, depth: 188, speed: 0.055, phases: [2.42, 3.88, 5.78, 1.55] },
 ] as const
 const nav = ['Home', 'About', 'Skills', 'Hackathons', 'Projects', 'Contact']
 const socialLinks = [
@@ -187,7 +187,7 @@ function SwarmIntro({ paused }: { paused: boolean }) {
 }
 
 function Tracks({ front, active }: { front: boolean; active: string | null }) {
-  return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
+  return <svg aria-hidden="true" viewBox="0 0 960 660" className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible max-lg:scale-[.88] ${front ? 'z-[25]' : 'z-0'}`} style={{ translate: 'var(--px, 0px) var(--py, 0px)' }}>
     <defs>
       {orbits.map(o => <linearGradient key={o.id} id={`beam-${o.id}-${front}`} x1="0%" y1="0%" x2="100%" y2="90%">
         <stop stopColor={o.color} stopOpacity=".36"/><stop offset=".22" stopColor={o.color} stopOpacity=".72"/><stop offset=".52" stopColor={o.color} stopOpacity={front ? '.55' : '.27'}/><stop offset=".8" stopColor={o.color} stopOpacity=".76"/><stop offset="1" stopColor={o.color} stopOpacity=".35"/>
@@ -204,9 +204,9 @@ function Tracks({ front, active }: { front: boolean; active: string | null }) {
     {orbits.map(o => {
       const d = arc(o, front ? 0 : Math.PI, front ? Math.PI : TAU)
       return <g key={o.id} opacity={active && active !== o.id ? .35 : 1} className="transition-opacity duration-500">
-        <path d={d} fill="none" stroke={o.color} strokeWidth={front ? 11 : 7} opacity=".19" style={{ filter: 'blur(6px)' }}/>
-        <path d={d} fill="none" stroke={o.color} strokeWidth="3.5" opacity={front ? '.20' : '.15'}/>
-        <path d={d} fill="none" stroke={`url(#beam-${o.id}-${front})`} strokeWidth={front ? '1.5' : '1.05'}/>
+        <path d={d} fill="none" stroke={o.color} strokeWidth={front ? 25 : 20} opacity={front ? '.23' : '.19'} style={{ filter: 'blur(13px)' }}/>
+        <path d={d} fill="none" stroke={o.color} strokeWidth="5" opacity={front ? '.24' : '.17'} style={{ filter: 'blur(2px)' }}/>
+        <path d={d} fill="none" stroke={`url(#beam-${o.id}-${front})`} strokeWidth={front ? '1.8' : '1.25'}/>
         {[.17, .36, .71, .89].map((f, i) => {
           const p = position(o, (front ? 0 : Math.PI) + f * Math.PI)
           return <g key={f}><circle cx={p.x} cy={p.y} r={i === 2 ? 5 : 2.5} fill={o.color} opacity=".43" style={{ filter: 'blur(3px)' }}/><circle cx={p.x} cy={p.y} r={i === 2 ? 2.25 : 1.15} fill={o.color}/></g>
@@ -248,7 +248,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     return () => cancelAnimationFrame(frame)
   }, [paused])
   return <div ref={scene} className="pointer-events-none absolute left-1/2 top-1/2 aspect-[960/660] w-[min(102%,1040px)] -translate-1/2 lg:w-[min(73.7vw,1090px)]">
-    <div className="absolute inset-[8%_17%_7%] bg-[radial-gradient(ellipse_at_50%_48%,#e3e9f375,transparent_67%)]"/>
+    <div className="absolute inset-[4%_3%_2%] bg-[radial-gradient(ellipse_at_43%_43%,#bbdce44f,transparent_50%),radial-gradient(ellipse_at_57%_58%,#cab9e458,transparent_53%),radial-gradient(ellipse_at_50%_69%,#f3d4ab4f,transparent_50%)]"/>
     <Tracks front={false} active={active}/>
     <SwarmIntro paused={paused}/>
     <div className="absolute left-1/2 top-[9%] z-20 h-[80%] w-[34%] -translate-x-1/2 [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)] lg:w-[32%]">
