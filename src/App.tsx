@@ -766,16 +766,18 @@ export default function App() {
     </header>
     <main>
       <section id="home" aria-labelledby="portfolio-title" className="relative isolate flex min-h-[max(500px,80svh)] flex-col overflow-clip border-b border-divider bg-canvas lg:block lg:min-h-[max(755px,100svh)]">
-        <h1 id="portfolio-title" className="sr-only">Saurab Bhagat — Developer Portfolio</h1>
         <GlassAtmosphere hero/>
         <Starfield/>
         <div className="relative mt-[108px] flex-1 lg:absolute lg:inset-0 lg:mt-0">
           <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[47%] -translate-1/2 text-[min(23vw,22.5rem)] leading-none font-bold tracking-[-.085em] whitespace-nowrap text-black select-none dark:text-[#909ec3]">SAURAB</div>
           <Scene paused={reducedMotion || !!detail} setDetail={setDetail} active={active} setActive={setActive}/>
         </div>
-        <div className="relative z-[36] mx-6 flex min-h-[65px] items-center justify-center gap-3 border-t border-divider sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:mt-8 lg:justify-between">
-          <span className="hidden font-mono text-xs tracking-[.13em] text-muted lg:block">ORBITAL SYSTEM</span>
-          <a href="#about" className={`${pill} ${eyebrow} text-muted lg:absolute lg:left-1/2 lg:-translate-x-1/2`}>Scroll to explore</a>
+        <div className="relative z-[36] mx-6 flex min-h-[65px] flex-col items-center justify-center gap-3 border-t border-divider py-5 text-center sm:mx-10 lg:absolute lg:inset-x-[4.15vw] lg:bottom-0 lg:mx-0 lg:flex-row lg:justify-between lg:py-2 lg:text-left">
+          <div>
+            <h1 id="portfolio-title" className="text-2xl leading-tight font-semibold tracking-tight">Saurab Bhagat</h1>
+            <p className="mt-1 text-sm text-muted">Developer, Designer and Technology Enthusiast from Nepal.</p>
+          </div>
+          <a href="#about" className={`${pill} ${eyebrow} shrink-0 text-muted`}>Scroll to explore</a>
         </div>
       </section>
       <div className="relative isolate">

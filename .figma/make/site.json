@@ -1,12 +1,12 @@
 {
-  "title": "Saurab Bhagat",
-  "description": "Saurab Bhagat’s creative developer portfolio, featuring projects, design skills, and hackathon work.",
+  "title": "Saurab Bhagat | Developer & Designer",
+  "description": "Official portfolio of Saurab Bhagat, a developer, designer and technology enthusiast from Nepal. Explore my projects, skills and achievements.",
   "openGraph": {
     "image": "/saurab-share.jpg",
     "imageAlt": "Saurab Bhagat wearing sunglasses and a dark green sweater"
   },
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
