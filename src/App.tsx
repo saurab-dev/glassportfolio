@@ -530,6 +530,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
       if (!paused) queue()
     }
     tick(performance.now())
+    scene.current?.style.setProperty('--orbit-visibility', 'visible')
     return () => { cancelAnimationFrame(frame); resize.disconnect(); visibility.disconnect() }
   }, [paused])
   function releaseTouch(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -542,7 +543,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
     {!portraitFailed && <div aria-hidden="true" className="pointer-events-none absolute top-[40%] left-[48%] z-[9] h-[64%] w-[clamp(230px,50vw,560px)] -translate-1/2 bg-[radial-gradient(ellipse_50%_50%_at_center,#ffffffcc_0%,#ffffff6b_38%,#ffffff1f_68%,transparent_98%)] lg:top-[34%] dark:bg-[radial-gradient(ellipse_50%_50%_at_center,#fff9_0%,#f0f5ff40_45%,#ddeaff14_72%,transparent_98%)]"/>}
     <div className={`absolute left-1/2 top-[44%] z-20 h-[58%] w-[min(53%,320px)] -translate-1/2 lg:top-[9%] lg:h-[80%] lg:w-[32%] lg:translate-y-0 ${portraitFailed ? '' : 'drop-shadow-[0_0_6px_#ffffffa6] dark:drop-shadow-[0_0_10px_#f6f9ff9c]'}`}>
       <div className="h-full [mask-image:linear-gradient(#000_0%,#000_82%,transparent_100%)]">
-        {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Saurab Bhagat wearing sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none object-contain max-lg:h-full"/>}
+        {portraitFailed ? <div className={`${glass} grid h-[70%] place-content-center rounded-full text-center text-sm text-muted`}>Portrait unavailable</div> : <img src="/portrait.webp" fetchPriority="high" alt="Portrait of Saurab Bhagat in sunglasses and a dark green sweater" onError={() => setPortraitFailed(true)} className="w-full max-w-none object-contain max-lg:h-full"/>}
       </div>
     </div>
     <Tracks front active={active}/>
@@ -550,7 +551,7 @@ function Scene({ paused, setDetail, active, setActive }: { paused: boolean; setD
       <div key={o.id} style={{ '--badge-tint': `color-mix(in srgb, ${o.color} 16%, #f4f6ff)`, '--badge-night-tint': `color-mix(in srgb, ${o.color} 18%, #19243d)` } as CSSProperties}>
         {o.items.map((item, j) => (
           <div key={item.title}>
-            <button ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={event => { if (event.pointerType === 'mouse') { hover.current = true; setActive(o.id) } }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hover.current = false; setActive(null) } }} onPointerDown={event => { if (event.pointerType !== 'mouse') touchPress.current = event.pointerId }} onPointerUp={releaseTouch} onPointerCancel={releaseTouch} onLostPointerCapture={releaseTouch} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setActive(o.id) }} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${orbitBadge} group pointer-events-auto z-(--badge-layer) touch-manipulation will-change-transform transition-shadow duration-300 hover:shadow-liquid-active focus-visible:z-40 focus-visible:shadow-liquid-active`}>
+            <button ref={node => { nodes.current[i][j] = node }} type="button" onPointerEnter={event => { if (event.pointerType === 'mouse') { hover.current = true; setActive(o.id) } }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hover.current = false; setActive(null) } }} onPointerDown={event => { if (event.pointerType !== 'mouse') touchPress.current = event.pointerId }} onPointerUp={releaseTouch} onPointerCancel={releaseTouch} onLostPointerCapture={releaseTouch} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setActive(o.id) }} onBlur={() => setActive(null)} onClick={() => setDetail({ item, orbit: o })} className={`${orbitBadge} group pointer-events-auto z-(--badge-layer) touch-manipulation [visibility:var(--orbit-visibility,hidden)] will-change-transform transition-shadow duration-300 hover:shadow-liquid-active focus-visible:z-40 focus-visible:shadow-liquid-active`}>
               <OrbitLabel item={item}/>
               {o.id === 'projects' && <span className={`${glassPanel} invisible absolute top-full left-1/2 mt-2 hidden w-52 -translate-x-1/2 rounded-2xl p-2.5 text-left whitespace-normal group-hover:visible group-focus-visible:visible lg:block`}><ProjectArt item={item} /><span className="mt-2 block leading-snug">{item.description}</span></span>}
             </button>
@@ -716,7 +717,7 @@ export default function App() {
   const [detail, setDetail] = useState<Detail | null>(null)
   const [certificates, setCertificates] = useState<Record<string, File | null>>({})
   const [{ theme, sweep: themeSweep }, setThemeState] = useState<ThemeState>({ theme: 'light', sweep: null })
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [reducedMotion, setReducedMotion] = useState(false)
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#090c17' : '#ffffff')
@@ -731,6 +732,7 @@ export default function App() {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
     const change = () => setReducedMotion(query.matches)
     query.addEventListener('change', change)
+    change()
     const update = () => {
       const target = window.innerHeight * .37
       let visible = 'home'
@@ -785,7 +787,7 @@ export default function App() {
       <div className="mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-[4.15vw]">
         <section id="about" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
           <div onPointerMove={gloss} className={`${glassPanel} rounded-[36px] p-7 [--glass-tint:#dce7ff70] [--glass-night-tint:#29416c85] sm:p-12`}>
-            <SectionHeading label="About me" title="Curiosity is my starting point.">I’m a creative developer interested in technology, AI, and interactive digital experiences. I like taking ideas from a rough sketch to something you can actually use, explore, and learn from.</SectionHeading>
+            <SectionHeading label="About me" title="Curiosity is my starting point.">I’m a designer and frontend developer from Nepal. I use Figma to design web interfaces and build them with HTML, CSS, and JavaScript. I’m also interested in AI and interactive design.</SectionHeading>
             <blockquote className="mb-8 max-w-2xl border-l-2 border-warm/65 pl-4 text-xl leading-snug font-medium tracking-tight text-warm sm:pl-6 sm:text-2xl">
               <p>I break design rules because following them makes everything look the same.</p>
             </blockquote>
@@ -808,7 +810,7 @@ export default function App() {
           </ol>
         </section>
         <section id="projects" className="scroll-mt-24 border-b border-divider py-18 sm:py-24">
-          <SectionHeading label="Projects" title="Selected builds.">Select a project to see its preview, details, and any available links.</SectionHeading>
+          <SectionHeading label="Projects" title="Selected builds.">Explore my web development projects and design concepts. Select a project to see its preview, details, and available links.</SectionHeading>
           <div className="grid gap-5 md:grid-cols-2">
             {projects.map(item => <button key={item.title} onPointerMove={gloss} onClick={() => setDetail({ orbit: orbits[2], item })} className={`${glassPanel} ${glassTouch} rounded-[29px] p-3 text-left [--glass-tint:#e5ddf67a] [--glass-night-tint:#47386791] hover:-translate-y-1 sm:p-4`}>
               <ProjectArt item={item}/>
